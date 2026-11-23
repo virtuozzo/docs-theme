@@ -1390,6 +1390,14 @@ aside
   transition: none !important
   opacity: 1 !important
 
+// Phones: the banner text (13px, ~9 lines) is larger than a typical first paragraph of a docs page,
+// so for new visitors it becomes the LCP element and LCP waits for CookiePro (~5 s on mobile).
+// At 11px it is smaller than the content and LCP is measured on the page itself.
+@media (max-width: 767px)
+  #onetrust-banner-sdk #onetrust-policy-text
+    font-size: 11px !important
+    line-height: 1.4 !important
+
 #ot-sdk-btn-floating.ot-floating-button 
   left: 1% !important
   transition: none !important
