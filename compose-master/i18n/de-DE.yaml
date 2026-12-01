@@ -108,6 +108,12 @@ close:
 on-this-page:
   other: "Auf dieser Seite"
 
+# Breadcrumbs above the page title (params.breadcrumbs)
+breadcrumbs:
+  other: "Navigationspfad"
+breadcrumbs-more:
+  other: "Vollständigen Pfad anzeigen"
+
 # Doc sets (params.docSets). A set's label is translated by the key "docset-<id>".
 doc-sets:
   other: "Dokumentationsbereiche"

@@ -108,6 +108,12 @@ close:
 on-this-page:
   other: "Bu sayfada"
 
+# Breadcrumbs above the page title (params.breadcrumbs)
+breadcrumbs:
+  other: "Gezinti yolu"
+breadcrumbs-more:
+  other: "Tam yolu göster"
+
 # Doc sets (params.docSets). A set's label is translated by the key "docset-<id>".
 doc-sets:
   other: "Dokümantasyon setleri"

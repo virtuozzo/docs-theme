@@ -1,0 +1,71 @@
+{{- /*
+  Breadcrumbs above the page title (params.breadcrumbs: true): the page's place in the docs menu, as
+  links to its ancestors. The page itself is not repeated: its title is the heading right below.
+  With doc sets (params.docSets) the path starts with the page's set.
+
+  Always one line (_breadcrumbs.sass, index.js): a long name is cut with an ellipsis (the full name
+  is in the link's title), and a path too long for the line keeps its first and last names and
+  shows "…" for the ones between; the "…" is a button that brings them back, on as many lines as
+  they take.
+
+  Ancestors come from the front matter menu.docs.parent chain, as for the BreadcrumbList of
+  schema.html: an ancestor not translated into the current language is skipped, the chain goes on
+  through the default language.
+*/ -}}
+{{- if and site.Params.breadcrumbs (ne (print site.Params.breadcrumbs) "false") (not .IsHome) -}}
+  {{- $crumbs := slice -}}
+  {{- $setHref := "" -}}
+  {{- $setTitle := "" -}}
+  {{- with partial "docsets/own.html" . -}}
+    {{- range where (partialCached "docsets/list.html" $ site.Language.Lang) "id" . -}}
+      {{- $setHref = .href -}}
+      {{- $setTitle = .title -}}
+      {{- $crumbs = $crumbs | append (dict "name" .title "url" .href) -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $menuMap := partialCached "schema/menu-map.html" . .Site.Language.Lang -}}
+  {{- $defHome := (index .Sites 0).Home -}}
+  {{- $defMap := partialCached "schema/menu-map.html" $defHome $defHome.Site.Language.Lang -}}
+  {{- $cur := "" -}}
+  {{- /* menu: docs and menu: [docs] are not maps and name no parent */ -}}
+  {{- $m := .Params.menu -}}
+  {{- if reflect.IsMap $m -}}
+    {{- $d := index $m "docs" -}}
+    {{- if reflect.IsMap $d }}{{ $cur = index $d "parent" | default "" }}{{ end -}}
+  {{- end -}}
+  {{- $ancestors := slice -}}
+  {{- $stop := false -}}
+  {{- range seq 10 -}}
+    {{- if and (not $stop) $cur (isset $menuMap $cur) -}}
+      {{- $e := index $menuMap $cur -}}
+      {{- if eq $e.url $.Permalink -}}
+        {{- $stop = true -}}
+      {{- else -}}
+        {{- /* A set named after its only section ("API Reference"): one crumb, not the name twice */ -}}
+        {{- if not (and (eq $e.url $setHref) (eq (lower (plainify $e.name)) (lower $setTitle))) }}{{ $ancestors = $ancestors | append $e }}{{ end -}}
+        {{- $cur = $e.parent -}}
+      {{- end -}}
+    {{- else if and (not $stop) $cur (isset $defMap $cur) -}}
+      {{- $cur = (index $defMap $cur).parent -}}
+    {{- else -}}
+      {{- $stop = true -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $n := len $ancestors -}}
+  {{- range $i := seq $n -}}
+    {{- $crumbs = $crumbs | append (index $ancestors (sub $n $i)) -}}
+  {{- end -}}
+  {{- /* The set's own landing page: the crumb would lead to the page it is on */ -}}
+  {{- if and (eq (len $crumbs) 1) (eq $setHref .Permalink) }}{{ $crumbs = slice }}{{ end -}}
+
+  {{- with $crumbs }}
+<nav class="breadcrumbs" aria-label="{{ trim (partial "i18n-extended.html" (slice "breadcrumbs" "Breadcrumbs")) " \t\r\n" }}" data-more="{{ trim (partial "i18n-extended.html" (slice "breadcrumbs-more" "Show the full path")) " \t\r\n" }}">
+  <ol>
+    {{- range . }}
+    <li><a href="{{ .url }}" title="{{ .name | plainify | htmlUnescape }}">{{ .name | safeHTML }}</a></li>
+    {{- end }}
+  </ol>
+</nav>
+  {{- end -}}
+{{- end -}}
