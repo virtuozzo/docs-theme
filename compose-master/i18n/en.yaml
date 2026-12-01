@@ -108,6 +108,10 @@ close:
 on-this-page:
   other: "On this page"
 
+# Breadcrumbs above the page title (params.breadcrumbs)
+breadcrumbs:
+  other: "Breadcrumbs"
+
 # Doc sets (params.docSets). A set's label is translated by the key "docset-<id>".
 doc-sets:
   other: "Documentation sets"

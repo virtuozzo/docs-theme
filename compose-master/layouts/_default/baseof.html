@@ -64,6 +64,7 @@
       {{- if eq .Section "docs" }}
       {{- partial "document" . }}
       {{- else }}
+      {{- partial "breadcrumbs.html" . }}
       {{- block "main" . }}{{ end }}
       {{- partial "feedback" . }}
       {{- end }}

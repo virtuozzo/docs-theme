@@ -1,0 +1,40 @@
+// Breadcrumbs above the page title (layouts/partials/breadcrumbs.html, params.breadcrumbs).
+// One line at any depth: the names shrink evenly, each cut with an ellipsis, before the line wraps.
+.breadcrumbs
+  margin: 0 0 8px
+  font-size: 13px
+  line-height: 20px
+
+  ol
+    display: flex
+    margin: 0
+    padding: 0
+    list-style: none
+    white-space: nowrap
+    overflow: hidden
+
+  li
+    display: flex
+    flex: 0 1 auto
+    min-width: 0
+    margin: 0
+    padding: 0
+    color: var(--text-faint)
+    &::after
+      content: "/"
+      flex: 0 0 auto
+      padding: 0 8px
+    &:last-child::after
+      display: none
+    // A name is never cut to less than a few letters; with the slashes that is the narrowest path
+    a
+      min-width: 3ch
+      overflow: hidden
+      text-overflow: ellipsis
+
+  .main & a
+    color: var(--text-muted)
+    font-weight: 400
+    text-decoration: none
+    &:hover
+      color: var(--accent)
