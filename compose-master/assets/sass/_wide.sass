@@ -1,0 +1,28 @@
+// Wide layout (params.wideLayout: true): on a wide screen the page grows from 1280px to 1680px.
+// The menu keeps its width, so the room goes to the page: to tables, code and multi-column layouts.
+// Running text keeps a readable line: about the width it has in the standard layout.
+$wide-max: 1680px
+$wide-aside: 372px   // 30% of the standard container, the menu's width there
+$wide-text: 900px
+
+@media (min-width: 1280px)
+  .wide-layout
+    // Never narrower than the standard layout (96vw of a 1280px window is less than 1280px)
+    .container, .jlc-container
+      max-width: unquote("max(1280px, min(#{$wide-max}, 96vw))")
+
+    .aside
+      flex: 0 0 $wide-aside
+      max-width: $wide-aside
+
+    .main
+      flex: 1 1 0
+      min-width: 0
+      max-width: calc(100% - #{$wide-aside})
+
+    .main > .content, &.page-home .main
+      > p, > ul, > ol, > dl, > blockquote, > h1, > h2, > h3, > h4, > h5, > h6
+        max-width: $wide-text
+
+    #search-results
+      max-width: $wide-text
