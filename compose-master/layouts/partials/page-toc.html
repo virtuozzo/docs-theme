@@ -1,0 +1,30 @@
+{{- /*
+  "On this page": the page's headings in a column on the right of the article, with the heading being
+  read highlighted while the page scrolls (index.js). An option of the wide layout, which has the room
+  for it: params.wideLayout.pageToc: true (wide-layout.html). Shown on a screen of 1660px and wider
+  (_wide.sass); there it takes the place of the headings under the page's item in the sidebar
+  (params.sidebarHeadings), which stay on narrower screens.
+
+  It does not need params.sidebarHeadings to be on, but lists the same headings as the sidebar
+  would: h2 to h<params.sidebarHeadingsDepth> (3 by default), without the ids of
+  params.sidebarHeadingsSkip. A page with fewer than two of them has no column.
+  Off for a page with pageToc: false in its front matter, and for a layout that takes the right side
+  itself: it sets {{ .Store.Set "pageToc" false }} in its "main" block.
+*/ -}}
+{{- $enabled := and (partial "wide-layout.html" .).pageToc .IsPage -}}
+{{- /* The search and 404 pages show their layout, not their content (as in feedback.html) */ -}}
+{{- if or (in (slice "search" "404") .Layout) (in (slice "search" "404") (path.Base (strings.TrimSuffix "/" (urls.Parse .RelPermalink).Path))) }}{{ $enabled = false }}{{ end -}}
+{{- if isset .Params "pagetoc" }}{{ $enabled = and $enabled .Params.pagetoc }}{{ end -}}
+{{- if eq (.Store.Get "pageToc") false }}{{ $enabled = false }}{{ end -}}
+{{- if $enabled -}}
+  {{- $depth := int (site.Params.sidebarHeadingsDepth | default 3) -}}
+  {{- $skip := site.Params.sidebarHeadingsSkip | default slice -}}
+  {{- if not (reflect.IsSlice $skip) }}{{ $skip = slice (print $skip) }}{{ end -}}
+  {{- $items := trim (partial "page-toc-level.html" (dict "headings" .Fragments.Headings "depth" $depth "skip" $skip)) " \n" -}}
+  {{- if ge (len (findRE `<li` $items 2)) 2 }}
+<aside class="page-toc sticky" aria-label="{{ trim (partial "i18n-extended.html" (slice "on-this-page" "On this page")) " \t\r\n" }}">
+  <p class="page-toc-title">{{ trim (partial "i18n-extended.html" (slice "on-this-page" "On this page")) " \t\r\n" }}</p>
+  <ul>{{ $items | safeHTML }}</ul>
+</aside>
+  {{- end -}}
+{{- end -}}

@@ -783,3 +783,57 @@ if (document.readyState === 'loading') {
         timer = setTimeout(fit, 100);
     });
 })();
+
+// "On this page" (layouts/partials/page-toc.html, params.wideLayout.pageToc): the heading being read is
+// highlighted while the page scrolls: the last one that has reached the top of the page, under the
+// header; at the very end of the page, the last one, which may never get that far up.
+(function initPageToc() {
+    var toc = document.querySelector('.page-toc');
+    if (!toc) { return; }
+    var links = [], heads = [];
+    toc.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        var id = link.getAttribute('href').slice(1);
+        try { id = decodeURIComponent(id); } catch (e) {}
+        var head = document.getElementById(id);
+        if (head) { links.push(link); heads.push(head); }
+    });
+    if (!heads.length) { return; }
+    var active = -1;
+    function update() {
+        // Not shown on this screen (_wide.sass)
+        if (!toc.offsetParent) { return; }
+        var line = (parseFloat(getComputedStyle(heads[0]).scrollMarginTop) || 0) + 10;
+        var current = -1;
+        for (var i = 0; i < heads.length; i++) {
+            if (heads[i].getBoundingClientRect().top > line) { break; }
+            current = i;
+        }
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+            current = heads.length - 1;
+        }
+        if (current === active) { return; }
+        if (active > -1) {
+            links[active].classList.remove('active');
+            links[active].removeAttribute('aria-current');
+        }
+        active = current;
+        if (active > -1) {
+            var link = links[active];
+            link.classList.add('active');
+            link.setAttribute('aria-current', 'location');
+            // A long list scrolls by itself to keep the highlighted heading in view
+            var box = toc.getBoundingClientRect(), r = link.getBoundingClientRect();
+            if (r.top < box.top + 30) { toc.scrollTop -= box.top + 30 - r.top; }
+            else if (r.bottom > box.bottom - 10) { toc.scrollTop += r.bottom - box.bottom + 10; }
+        }
+    }
+    var queued = false;
+    function schedule() {
+        if (queued) { return; }
+        queued = true;
+        window.requestAnimationFrame(function () { queued = false; update(); });
+    }
+    window.addEventListener('scroll', schedule, {passive: true});
+    window.addEventListener('resize', schedule);
+    update();
+})();

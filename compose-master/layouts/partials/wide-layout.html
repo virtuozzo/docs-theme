@@ -1,0 +1,21 @@
+{{- /*
+  The wide layout setting (_wide.sass). Returns dict "on" (the layout is on) and "pageToc" (the
+  "On this page" column, page-toc.html, which exists only in this layout).
+
+    params:
+      wideLayout: true          # the wide layout alone
+      wideLayout:               # the wide layout with its options
+        pageToc: true
+
+  print: a HUGO_PARAMS_… override arrives as a string.
+*/ -}}
+{{- $v := site.Params.wideLayout -}}
+{{- $on := false -}}
+{{- $toc := false -}}
+{{- if reflect.IsMap $v -}}
+  {{- $on = ne (print (index $v "enabled")) "false" -}}
+  {{- $toc = and $on (eq (print (index $v "pagetoc")) "true") -}}
+{{- else if $v -}}
+  {{- $on = ne (print $v) "false" -}}
+{{- end -}}
+{{- return (dict "on" $on "pageToc" $toc) -}}

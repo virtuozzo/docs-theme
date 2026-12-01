@@ -1,0 +1,10 @@
+{{- /* One level of page-toc.html. Args: dict "headings" "depth" (deepest heading level shown) "skip" (ids left out). */ -}}
+{{- range .headings -}}
+  {{- if lt .Level 2 -}}
+    {{- partial "page-toc-level.html" (dict "headings" .Headings "depth" $.depth "skip" $.skip) -}}
+  {{- else if and (le .Level $.depth) (not (in $.skip .ID)) -}}
+    {{- $kids := "" -}}
+    {{- if lt .Level $.depth }}{{ $kids = trim (partial "page-toc-level.html" (dict "headings" .Headings "depth" $.depth "skip" $.skip)) " \n" }}{{ end }}
+<li><a href="#{{ .ID }}">{{ .Title | plainify | htmlUnescape }}</a>{{ with $kids }}<ul>{{ . | safeHTML }}</ul>{{ end }}</li>
+  {{- end -}}
+{{- end -}}

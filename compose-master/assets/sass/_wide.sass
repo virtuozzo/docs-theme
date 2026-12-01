@@ -1,4 +1,4 @@
-// Wide layout (params.wideLayout: true): on a wide screen the page grows from 1280px to 1680px.
+// Wide layout (params.wideLayout, layouts/partials/wide-layout.html): on a wide screen the page grows from 1280px to 1680px.
 // The menu keeps its width, so the room goes to the page: to tables, code and multi-column layouts.
 // Running text keeps a readable line: about the width it has in the standard layout.
 $wide-max: 1680px
@@ -26,3 +26,78 @@ $wide-text: 900px
 
     #search-results
       max-width: $wide-text
+
+// "On this page" (layouts/partials/page-toc.html, params.wideLayout.pageToc): a column on the right of the
+// article, on a screen wide enough to leave the article the width it has in the standard layout.
+$toc-width: 240px
+
+.page-toc
+  display: none
+
+// From 1660px the article keeps its 900px of text beside the column
+@media (min-width: 1660px)
+  .wide-layout
+    .main:has(> .page-toc)
+      display: grid
+      grid-template-columns: minmax(0, 1fr) $toc-width
+      column-gap: 40px
+      align-content: start
+      > *
+        grid-column: 1
+        min-width: 0
+      > .page-toc
+        display: block
+        grid-column: 2
+        grid-row: 1 / span 3
+        align-self: start
+        max-height: calc(100vh - 180px)
+        overflow-y: auto
+        scrollbar-width: thin
+        padding-top: 15px
+
+    // The same headings are under the page's item in the sidebar (params.sidebarHeadings): once is enough
+    &:has(.main > .page-toc) .aside-menu .page-headings
+      display: none
+
+.page-toc
+  font-size: 13px
+  line-height: 1.4
+
+  .page-toc-title
+    margin: 0 0 10px
+    padding: 0
+    color: var(--text-muted)
+    font-size: 12px
+    font-weight: 600
+    letter-spacing: .06em
+    text-transform: uppercase
+
+  ul
+    margin: 0
+    padding: 0
+    list-style: none
+
+  > ul
+    border-left: 1px solid var(--border)
+
+  li
+    margin: 0
+    padding: 0
+
+  .main & a
+    display: block
+    margin-left: -1px
+    padding: 5px 0 5px 14px
+    border-left: 2px solid transparent
+    color: var(--text-muted)
+    font-weight: 400
+    text-decoration: none
+    overflow-wrap: anywhere
+    &:hover
+      color: var(--accent)
+    &.active
+      color: var(--accent)
+      border-left-color: var(--accent)
+
+  .main & ul ul a
+    padding-left: 28px
