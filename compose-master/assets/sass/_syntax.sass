@@ -24,6 +24,30 @@ code
     border-radius: 0
     box-shadow: none
 
+// Long lines scroll sideways. The scrollbars stay hidden until the pointer is over the code block
+// or it has keyboard focus, so that a page of examples is not a page of scrollbars.
+.highlight, .highlight pre
+  scrollbar-width: thin
+  scrollbar-color: transparent transparent
+
+.code-block:hover, .code-block:focus-within, .highlight:hover, .highlight:focus-within
+  &.highlight, .highlight, pre
+    scrollbar-color: var(--text-faint) transparent
+
+// Browsers without scrollbar-color (older Safari)
+@supports not (scrollbar-color: auto)
+  .highlight, .highlight pre
+    &::-webkit-scrollbar
+      width: 8px
+      height: 8px
+    &::-webkit-scrollbar-thumb
+      background: transparent
+      border-radius: 4px
+  .code-block:hover, .highlight:hover
+    &.highlight, .highlight, pre
+      &::-webkit-scrollbar-thumb
+        background: var(--text-faint)
+
 .code-block-toolbar
   display: flex
   align-items: center
