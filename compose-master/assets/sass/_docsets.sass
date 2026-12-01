@@ -1,0 +1,107 @@
+// Doc sets (params.docSets): the switcher row under the header (layouts/partials/docsets/nav.html),
+// its copy in the phone menu, and the set filter of the search results (search.js).
+$doc-sets-height: 46px
+
+.doc-sets
+  position: sticky
+  z-index: 19
+  // The header is fixed; these are its heights (.main-content-wrapper padding-top in main.sass)
+  top: 57px
+  flex: 0 0 100%
+  width: 100%
+  background: var(--bg)
+  border-bottom: 1px solid var(--border)
+  @media (max-width: 1200px)
+    top: 62px
+  @media (max-width: 1024px)
+    top: 50px
+
+  ul
+    display: flex
+    gap: 32px
+    margin: 0
+    padding: 0
+    list-style: none
+    overflow-x: auto
+    scrollbar-width: none
+    &::-webkit-scrollbar
+      display: none
+
+  li
+    flex: 0 0 auto
+    margin: 0
+    padding: 0
+
+  a
+    display: block
+    height: $doc-sets-height - 1px
+    line-height: $doc-sets-height - 1px
+    border-bottom: 2px solid transparent
+    color: var(--text-muted)
+    font-size: 15px
+    font-weight: 400
+    white-space: nowrap
+    text-decoration: none
+    &:hover
+      color: var(--accent)
+
+  .current a
+    color: var(--accent)
+    font-weight: 500
+    border-bottom-color: var(--accent)
+
+// Copy inside the menu: phones only, where the menu covers the row under the header
+.doc-sets--aside
+  display: none
+  position: static
+  .jlc-container
+    padding: 0 15px
+  ul
+    gap: 24px
+  @media (max-width: 1024px)
+    display: block
+
+// Whatever is placed under the fixed header moves down by the row
+.has-doc-sets
+  .sticky
+    top: 100px + $doc-sets-height
+  .aside-menu .aside-menu-wrapp
+    max-height: calc(70vh - #{$doc-sets-height})
+    @media (max-width: 1024px)
+      max-height: none
+  h1, h2, h3, h4, h5
+    scroll-margin-top: 85px + $doc-sets-height
+
+// Search results: filter by doc set, and the set of each result
+.search-sets
+  display: flex
+  flex-wrap: wrap
+  gap: 8px
+  margin: 0 0 24px
+  a
+    padding: 4px 14px
+    border: 1px solid var(--border)
+    border-radius: 40px
+    color: var(--text-muted)
+    font-size: 14px
+    text-decoration: none
+    &:hover
+      border-color: var(--accent-light)
+    &.current
+      background: var(--bg-soft)
+      border-color: var(--accent-light)
+      color: var(--accent)
+  span
+    margin-left: 6px
+    color: var(--text-faint)
+
+.search-set
+  display: inline-block
+  margin-left: 10px
+  padding: 1px 8px
+  border-radius: 40px
+  background: var(--bg-soft)
+  color: var(--text-muted)
+  font-size: 12px
+  font-weight: 400
+  vertical-align: middle

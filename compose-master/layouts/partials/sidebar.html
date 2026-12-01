@@ -62,11 +62,22 @@
                     </div>
                     <div class="hide-sidebar-menu"></div>
                 </div> 
+                {{- /* Phones: the header row of doc sets is under the open menu, so the menu has its own */ -}}
+                {{- partial "docsets/nav.html" (dict "page" . "class" "doc-sets--aside") }}
                 {{- /* The page holds the first levels of the menu (params.sidebarDepth, 3 by default) and the
                        branch of the current page; the whole tree is in menu.json (data-menu), from which
                        sidebar.js renders any deeper branch when it is opened. The full tree in every page
                        was ~200 KB, most of every page and of the build time. */ -}}
-                {{- $menu := partialCached "sidebar/menu.html" . site.Language.Lang -}}
+                {{- /* params.docSets: the menu of the page's doc set only (docsets/list.html) */ -}}
+                {{- $menu := dict -}}
+                {{- $setID := partial "docsets/current.html" . -}}
+                {{- if $setID -}}
+                    {{- range where (partialCached "docsets/list.html" . site.Language.Lang) "id" $setID -}}
+                        {{- $menu = partialCached "sidebar/menu.html" (dict "set" .) site.Language.Lang .id -}}
+                    {{- end -}}
+                {{- else -}}
+                    {{- $menu = partialCached "sidebar/menu.html" . site.Language.Lang -}}
+                {{- end -}}
                 {{- $langPrefix := printf "/%s/" site.Language.Lang -}}
                 {{- $currentPath := lower (trim (strings.TrimPrefix $langPrefix (urls.Parse .RelPermalink).Path) "/") -}}
                 {{- $current := slice -}}

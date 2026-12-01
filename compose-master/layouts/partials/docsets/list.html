@@ -1,0 +1,52 @@
+{{- /*
+  Doc sets (params.docSets): the major parts of a docs site, each with its own sidebar menu, switched
+  by the row under the header (docsets/nav.html). Without the param the site is one set, as before.
+
+    params:
+      docSets:
+        - id: guides                  # required; used in class names, menu-<lang>-<id>.json, ?set=
+          title: Guides               # label; i18n key "docset-<id>" translates it
+          url: /getting-started/      # where the label leads; by default the first section's menu URL
+          sections: [getting-started, vp-admin]   # identifiers of the root entries of menu.docs
+          hoist: false                # a set of ONE section shows that section's children at the top
+                                      # of the sidebar, unless hoist is false
+
+  The row takes the place under the header where the notice banner is (params.notice, baseof.html).
+  Both can be shown, the banner above the row, but a site with doc sets is better off without
+  params.notice: the two strips together take 126px before the page starts.
+
+  Returns a slice of dict: id, title, href (absolute), sections, entries (the top-level menu entries
+  of the set's sidebar). Call with partialCached, keyed by language.
+*/ -}}
+{{- $sets := slice -}}
+{{- range site.Params.docSets -}}
+  {{- $id := print .id -}}
+  {{- $sections := .sections | default slice -}}
+  {{- $roots := slice -}}
+  {{- range site.Menus.docs -}}
+    {{- if in $sections .Identifier }}{{ $roots = $roots | append . }}{{ end -}}
+  {{- end -}}
+
+  {{- $url := .url -}}
+  {{- if not $url -}}
+    {{- range first 1 $roots -}}
+      {{- $url = .URL -}}
+      {{- with .ConfiguredURL }}{{ $url = . }}{{ end -}}
+      {{- with .MenuConfig }}{{ with .URL }}{{ $url = . }}{{ end }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $href := "" -}}
+  {{- with $url -}}
+    {{- $href = cond (strings.HasPrefix . "http") . (strings.TrimPrefix "/" . | absLangURL) -}}
+  {{- end -}}
+
+  {{- /* print: HUGO_PARAMS_… overrides arrive as strings */ -}}
+  {{- $entries := $roots -}}
+  {{- if and (eq (len $roots) 1) (ne (print .hoist) "false") -}}
+    {{- $entries = (index $roots 0).Children -}}
+  {{- end -}}
+
+  {{- $title := trim (partial "i18n-extended.html" (slice (printf "docset-%s" $id) (.title | default $id))) " \t\r\n" -}}
+  {{- $sets = $sets | append (dict "id" $id "title" $title "href" $href "sections" $sections "entries" $entries) -}}
+{{- end -}}
+{{- return $sets -}}
