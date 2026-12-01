@@ -89,7 +89,8 @@
                        sidebar.js it came after the first paint, and the menu jumped). Moving between pages, the
                        menu keeps the scroll it had (saved by sidebar.js) when the current item is in view there;
                        otherwise the current page's top-level section is scrolled to the top, as before (a
-                       section that is always open, params.expanded on its menu entry, may come before it). */}}
+                       section that is always open, params.expanded on its menu entry, may come before it),
+                       and further down to the current item when the section is longer than the menu. */}}
                 <script>
                 (function () {
                     var w = document.querySelector('.aside-menu-wrapp');
@@ -107,8 +108,22 @@
                         }
                         var open = (cur && cur.closest('.menu-level-1 > li')) || w.querySelector('.menu-level-1 > .expanded');
                         w.scrollTop = open ? open.offsetTop - w.offsetTop : 0;
+                        if (!cur) { return; }
+                        // In a section longer than the menu the current item may still be below the fold:
+                        // bring it into view with what is under it (its child pages or headings), its
+                        // parent on the line above when both fit.
+                        var li = cur.parentNode, box = w.getBoundingClientRect(), item = li.getBoundingClientRect();
+                        if (!box.height || (item.top >= box.top && item.bottom <= box.bottom)) { return; }
+                        var top = item.top, up = li.parentNode.closest('li');
+                        if (up && up.firstElementChild) {
+                            var above = up.firstElementChild.getBoundingClientRect().top;
+                            if (item.bottom - above <= box.height) { top = above; }
+                        }
+                        w.scrollTop += top - box.top;
                     }
                     place();
+                    // Phones: the menu is hidden until it is opened (sidebar.js), and has no size to place it by
+                    w.addEventListener('docs-menu-shown', place);
                     // Until the web fonts arrive, items wrap in the fallback font and the menu has another height:
                     // place it again once they are ready, unless the visitor has scrolled the menu meanwhile.
                     if (document.fonts && document.fonts.status !== 'loaded') {
