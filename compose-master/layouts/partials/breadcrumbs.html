@@ -3,8 +3,9 @@
   links to its ancestors. The page itself is not repeated: its title is the heading right below.
   With doc sets (params.docSets) the path starts with the page's set.
 
-  Always one line (_breadcrumbs.sass): a path too long for the page shortens every name with an
-  ellipsis; the full name is in the link's title.
+  Always one line (_breadcrumbs.sass, index.js): a long name is cut with an ellipsis (the full name
+  is in the link's title), and a path too long for the line keeps its first and last names and
+  shows "…" for the ones between.
 
   Ancestors come from the front matter menu.docs.parent chain, as for the BreadcrumbList of
   schema.html: an ancestor not translated into the current language is skipped, the chain goes on
@@ -13,9 +14,11 @@
 {{- if and site.Params.breadcrumbs (ne (print site.Params.breadcrumbs) "false") (not .IsHome) -}}
   {{- $crumbs := slice -}}
   {{- $setHref := "" -}}
+  {{- $setTitle := "" -}}
   {{- with partial "docsets/own.html" . -}}
     {{- range where (partialCached "docsets/list.html" $ site.Language.Lang) "id" . -}}
       {{- $setHref = .href -}}
+      {{- $setTitle = .title -}}
       {{- $crumbs = $crumbs | append (dict "name" .title "url" .href) -}}
     {{- end -}}
   {{- end -}}
@@ -33,8 +36,8 @@
       {{- if eq $e.url $.Permalink -}}
         {{- $stop = true -}}
       {{- else -}}
-        {{- /* The section a set is made of leads where the set does: one crumb, not two */ -}}
-        {{- if ne $e.url $setHref }}{{ $ancestors = $ancestors | append $e }}{{ end -}}
+        {{- /* A set named after its only section ("API Reference"): one crumb, not the name twice */ -}}
+        {{- if not (and (eq $e.url $setHref) (eq (lower (plainify $e.name)) (lower $setTitle))) }}{{ $ancestors = $ancestors | append $e }}{{ end -}}
         {{- $cur = $e.parent -}}
       {{- end -}}
     {{- else if and (not $stop) $cur (isset $defMap $cur) -}}

@@ -1,5 +1,5 @@
 // Breadcrumbs above the page title (layouts/partials/breadcrumbs.html, params.breadcrumbs).
-// One line at any depth: the names shrink evenly, each cut with an ellipsis, before the line wraps.
+// One line at any depth and width.
 .breadcrumbs
   margin: 0 0 8px
   font-size: 13px
@@ -26,11 +26,19 @@
       padding: 0 8px
     &:last-child::after
       display: none
-    // A name is never cut to less than a few letters; with the slashes that is the narrowest path
+    // A long name is cut first, so that it does not push the short ones out
     a
-      min-width: 3ch
+      max-width: 32ch
       overflow: hidden
       text-overflow: ellipsis
+
+  // With JavaScript (index.js) the names keep their width and a path too long for the line drops
+  // its middle: "Guides / … / Installation". Only a path that still does not fit shrinks its names,
+  // as every path does without JavaScript.
+  &.fitted:not(.tight) li
+    flex-shrink: 0
+  .collapsed
+    display: none
 
   .main & a
     color: var(--text-muted)

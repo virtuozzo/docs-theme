@@ -731,3 +731,37 @@ if (document.readyState === 'loading') {
     }
     label();
 }());
+
+// Breadcrumbs (layouts/partials/breadcrumbs.html, params.breadcrumbs) stay on one line: when the path
+// is too long for it, the names in the middle give way to "…", from the top of the path down, so
+// that the set and the nearest parents stay. A path that still does not fit shrinks its names (.tight).
+(function initBreadcrumbs() {
+    var nav = document.querySelector('.breadcrumbs');
+    var list = nav && nav.querySelector('ol');
+    if (!list) { return; }
+    var crumbs = Array.prototype.slice.call(list.children);
+    var more = document.createElement('li');
+    more.className = 'breadcrumbs-more';
+    more.textContent = '\u2026';
+    function fit() {
+        nav.classList.add('fitted');
+        nav.classList.remove('tight');
+        crumbs.forEach(function (li) { li.classList.remove('collapsed'); });
+        if (more.parentNode) { list.removeChild(more); }
+        var hidden = [];
+        for (var i = 1; i < crumbs.length - 1 && list.scrollWidth > list.clientWidth; i++) {
+            crumbs[i].classList.add('collapsed');
+            hidden.push(crumbs[i].textContent.trim());
+            more.title = hidden.join(' / ');
+            if (!more.parentNode) { list.insertBefore(more, crumbs[1]); }
+        }
+        if (list.scrollWidth > list.clientWidth) { nav.classList.add('tight'); }
+    }
+    fit();
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); }
+    var timer;
+    window.addEventListener('resize', function () {
+        clearTimeout(timer);
+        timer = setTimeout(fit, 100);
+    });
+})();
