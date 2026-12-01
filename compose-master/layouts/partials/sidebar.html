@@ -122,8 +122,9 @@
                         w.scrollTop += top - box.top;
                     }
                     place();
-                    // Phones: the menu is hidden until it is opened (sidebar.js), and has no size to place it by
-                    w.addEventListener('docs-menu-shown', place);
+                    // Phones: the menu is hidden until it is opened (sidebar.js), and has no size to place it by.
+                    // Once: opened again, it is where the visitor left it.
+                    w.addEventListener('docs-menu-shown', place, {once: true});
                     // Until the web fonts arrive, items wrap in the fallback font and the menu has another height:
                     // place it again once they are ready, unless the visitor has scrolled the menu meanwhile.
                     if (document.fonts && document.fonts.status !== 'loaded') {
