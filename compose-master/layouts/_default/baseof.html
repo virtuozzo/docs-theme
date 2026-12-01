@@ -5,7 +5,7 @@
 <head>
   {{- partial "head" . }}
 </head>
-<body class="line-numbers page-{{ .Kind }}">
+<body class="line-numbers page-{{ .Kind }}{{ if gt (len (partialCached "docsets/list.html" . site.Language.Lang)) 1 }} has-doc-sets{{ end }}">
 {{- if and (in .Site.BaseURL "virtuozzo.com") (not site.IsServer) }}
 <!-- Google Tag Manager (noscript) -->
 <noscript>
@@ -55,6 +55,8 @@
       </div> 
     </div>
     {{ end }}
+    {{- /* Doc set switcher (params.docSets): stays under the header while the page scrolls */ -}}
+    {{- partial "docsets/nav.html" (dict "page" .) }}
     <div class="container">
 
     {{- partial "sidebar" . }}

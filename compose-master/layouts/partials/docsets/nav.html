@@ -1,0 +1,18 @@
+{{- /*
+  The doc set switcher (params.docSets, see docsets/list.html). Args: dict "page" "class" (optional
+  modifier: baseof.html renders the row under the header, sidebar.html the copy in the phone drawer).
+  Nothing is rendered for a site with fewer than two sets.
+*/ -}}
+{{- $sets := partialCached "docsets/list.html" .page site.Language.Lang -}}
+{{- if gt (len $sets) 1 -}}
+{{- $current := partial "docsets/current.html" .page }}
+<nav class="doc-sets{{ with .class }} {{ . }}{{ end }}" aria-label="{{ trim (partial "i18n-extended.html" (slice "doc-sets" "Documentation sets")) " \t\r\n" }}">
+  <div class="jlc-container">
+    <ul>
+      {{- range $sets }}
+      <li{{ if eq .id $current }} class="current"{{ end }}><a href="{{ .href }}" data-doc-set="{{ .id }}"{{ with .foreign }} hreflang="{{ . }}"{{ end }}{{ if eq .id $current }} aria-current="true"{{ end }}>{{ .title }}</a></li>
+      {{- end }}
+    </ul>
+  </div>
+</nav>
+{{- end -}}

@@ -1,0 +1,10 @@
+{{- /*
+  The doc set shown for a page (the active tab, the sidebar menu): the page's own set (docsets/own.html),
+  or the first set for a page of no set (home, search, 404). "" when the site has no params.docSets.
+  Context: the page.
+*/ -}}
+{{- $id := partial "docsets/own.html" . -}}
+{{- if not $id -}}
+  {{- range first 1 (where (partialCached "docsets/list.html" . site.Language.Lang) "foreign" "") }}{{ $id = .id }}{{ end -}}
+{{- end -}}
+{{- return $id -}}

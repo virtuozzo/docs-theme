@@ -1,0 +1,89 @@
+{{- /*
+  Doc sets (params.docSets): the major parts of a docs site, each with its own sidebar menu, switched
+  by the row under the header (docsets/nav.html). Without the param the site is one set, as before.
+
+    params:
+      docSets:
+        - id: guides                  # required; used in class names, menu-<lang>-<id>.json, ?set=
+          title: Guides               # label; i18n key "docset-<id>" translates it
+          url: /getting-started/      # where the label leads; by default the first section's menu URL
+          sections: [getting-started, vp-admin]   # identifiers of the root entries of menu.docs
+          hoist: false                # a set of ONE section shows that section's children at the top
+                                      # of the sidebar, unless hoist is false
+
+  The row takes the place under the header where the notice banner is (params.notice, baseof.html).
+  Both can be shown, the banner above the row, but a site with doc sets is better off without
+  params.notice: the two strips together take 126px before the page starts.
+
+  Returns a slice of dict: id, title, href (absolute), sections, entries (the top-level menu entries
+  of the set's sidebar), foreign ("" or, for a set that only the default language has, that
+  language's code: the tab leads there, and this language has no sidebar or search results for it). Call with partialCached, keyed by language.
+*/ -}}
+{{- $sets := slice -}}
+{{- $known := slice -}}
+{{- range site.Menus.docs }}{{ $known = $known | append .Identifier }}{{ end -}}
+{{- $used := slice -}}
+{{- /* The default language: a set that this language does not have (sections published in the default
+       language only) leads to the default language's pages, as the links to such sections do */ -}}
+{{- $def := index site.Sites 0 -}}
+{{- $defKnown := slice -}}
+{{- if ne $def.Language.Lang site.Language.Lang -}}
+  {{- range $def.Menus.docs }}{{ $defKnown = $defKnown | append .Identifier }}{{ end -}}
+{{- end -}}
+{{- range site.Params.docSets -}}
+  {{- if not .id }}{{ warnf "params.docSets (%s): a doc set without an id" site.Language.Lang }}{{ end -}}
+  {{- $id := print .id -}}
+  {{- $sections := .sections | default slice -}}
+  {{- $roots := slice -}}
+  {{- range site.Menus.docs -}}
+    {{- if in $sections .Identifier }}{{ $roots = $roots | append . }}{{ end -}}
+  {{- end -}}
+  {{- $foreign := slice -}}
+  {{- if not $roots -}}
+    {{- range $def.Menus.docs -}}
+      {{- if and (in $sections .Identifier) (in $defKnown .Identifier) }}{{ $foreign = $foreign | append . }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- /* A mistake here is silent in the pages (an empty tab, a section in no sidebar): say it in the build */ -}}
+  {{- range $sections -}}
+    {{- if not (or (in $known .) (in $defKnown .)) }}{{ warnf "params.docSets (%s): section %q of doc set %q is not a root entry of menu.docs" site.Language.Lang . $id }}{{ end -}}
+    {{- if in $used . }}{{ warnf "params.docSets (%s): section %q is in more than one doc set" site.Language.Lang . }}{{ end -}}
+    {{- $used = $used | append . -}}
+  {{- end -}}
+  {{- if not (or $roots $foreign) }}{{ warnf "params.docSets (%s): doc set %q has no sections in menu.docs and is left out" site.Language.Lang $id }}{{ end -}}
+
+  {{- $url := .url -}}
+  {{- if not $url -}}
+    {{- range first 1 ($roots | default $foreign) -}}
+      {{- $url = .URL -}}
+      {{- with .ConfiguredURL }}{{ $url = . }}{{ end -}}
+      {{- with .MenuConfig }}{{ with .URL }}{{ $url = . }}{{ end }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $href := "" -}}
+  {{- with $url -}}
+    {{- if strings.HasPrefix . "http" -}}
+      {{- $href = . -}}
+    {{- else if $foreign -}}
+      {{- $href = printf "%s%s" $def.Home.Permalink (strings.TrimPrefix "/" .) -}}
+    {{- else -}}
+      {{- $href = strings.TrimPrefix "/" . | absLangURL -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- /* print: HUGO_PARAMS_… overrides arrive as strings */ -}}
+  {{- $entries := $roots -}}
+  {{- if and (eq (len $roots) 1) (ne (print .hoist) "false") -}}
+    {{- $entries = (index $roots 0).Children -}}
+  {{- end -}}
+
+  {{- $title := trim (partial "i18n-extended.html" (slice (printf "docset-%s" $id) (.title | default $id))) " \t\r\n" -}}
+  {{- if or $roots $foreign }}{{ $sets = $sets | append (dict "id" $id "title" $title "href" $href "sections" $sections "entries" $entries "foreign" (cond (gt (len $foreign) 0) $def.Language.Lang "")) }}{{ end -}}
+{{- end -}}
+{{- if $sets -}}
+  {{- range site.Menus.docs -}}
+    {{- /* An entry without a weight is not shown in the sidebar at all (sidebar/menu-data.html) */ -}}
+    {{- if and .Weight (not (in $used .Identifier)) }}{{ warnf "params.docSets (%s): section %q of menu.docs is in no doc set, so it is in no sidebar" site.Language.Lang .Identifier }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $sets -}}

@@ -30,6 +30,11 @@
                         {{- with $searchPage }}{{ if ne .Language.Lang site.Language.Lang }}
                         <input type="hidden" name="lang" value="{{ site.Language.Lang }}">
                         {{- end }}{{ end }}
+                        {{- /* params.docSets: a search from a page of a doc set starts in that set (search.js);
+                               from home and other pages of no set, in all sets */ -}}
+                        {{- with partial "docsets/own.html" . }}
+                        <input type="hidden" name="set" value="{{ . }}">
+                        {{- end }}
                         <label for="docs-search" class="sr-only">{{ partial "i18n-extended.html" (slice "search" "Search") }}</label>
                         <button type="submit" aria-label="search"></button>
                         <input id="docs-search" type="text" name="s" placeholder="{{ partial "i18n-extended.html" (slice `search` `Search`) }}" required>
@@ -62,11 +67,22 @@
                     </div>
                     <div class="hide-sidebar-menu"></div>
                 </div> 
+                {{- /* Phones: the header row of doc sets is under the open menu, so the menu has its own */ -}}
+                {{- partial "docsets/nav.html" (dict "page" . "class" "doc-sets--aside") }}
                 {{- /* The page holds the first levels of the menu (params.sidebarDepth, 3 by default) and the
                        branch of the current page; the whole tree is in menu.json (data-menu), from which
                        sidebar.js renders any deeper branch when it is opened. The full tree in every page
                        was ~200 KB, most of every page and of the build time. */ -}}
-                {{- $menu := partialCached "sidebar/menu.html" . site.Language.Lang -}}
+                {{- /* params.docSets: the menu of the page's doc set only (docsets/list.html) */ -}}
+                {{- $menu := dict -}}
+                {{- $setID := partial "docsets/current.html" . -}}
+                {{- if $setID -}}
+                    {{- range where (partialCached "docsets/list.html" . site.Language.Lang) "id" $setID -}}
+                        {{- $menu = partialCached "sidebar/menu.html" (dict "set" .) site.Language.Lang .id -}}
+                    {{- end -}}
+                {{- else -}}
+                    {{- $menu = partialCached "sidebar/menu.html" . site.Language.Lang -}}
+                {{- end -}}
                 {{- $langPrefix := printf "/%s/" site.Language.Lang -}}
                 {{- $currentPath := lower (trim (strings.TrimPrefix $langPrefix (urls.Parse .RelPermalink).Path) "/") -}}
                 {{- $current := slice -}}

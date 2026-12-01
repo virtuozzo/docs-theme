@@ -263,6 +263,52 @@ Docs.Search = (function (that) {
         });
     };
 
+    // Doc sets (params.docSets, search.html data-sets): every result names its set, and the links
+    // above the results narrow them to one set (?set=<id>). Without doc sets nothing changes.
+    that.sets = (function () {
+        try {
+            return JSON.parse(that.searchResults.attr('data-sets') || '[]');
+        } catch (e) {
+            return [];
+        }
+    }());
+    that.setTitle = function (id) {
+        for (var i = 0; i < that.sets.length; i++) {
+            if (that.sets[i].id === id) {
+                return that.sets[i].title;
+            }
+        }
+        return '';
+    };
+    that.filterBySet = function (result) {
+        if (!that.sets.length || !result.length) {
+            return result;
+        }
+        var current = that.setTitle(that.set) ? that.set : '';
+        var counts = {};
+        $.each(result, function (i, value) {
+            counts[value.item.set] = (counts[value.item.set] || 0) + 1;
+        });
+        var link = function (id, title, count) {
+            var url = that.replaceUrlParam(that.replaceUrlParam(window.location.href, 'paged', 1), 'set', encodeURIComponent(id));
+            return $('<a>').attr('href', url).toggleClass('current', id === current)
+                .attr('aria-current', id === current ? 'true' : null)
+                .text(title).append($('<span>').text(count));
+        };
+        var nav = $('<div class="search-sets">')
+            .append(link('', that.text('data-all-sets', 'All'), result.length));
+        $.each(that.sets, function (i, set) {
+            nav.append(link(set.id, set.title, counts[set.id] || 0));
+        });
+        that.searchResults.append(nav);
+        if (!current) {
+            return result;
+        }
+        return $.grep(result, function (value) {
+            return value.item.set === current;
+        });
+    };
+
     that.executeSearch = function () {
         var parsed = that.parseQuery(that.searchQuery);
 
@@ -280,6 +326,8 @@ Docs.Search = (function (that) {
             if (!result.length && !parsed.phrases.length) {
                 result = that.fuzzySearch(pages, that.searchQuery);
             }
+
+            result = that.filterBySet(result);
 
             if (result.length > 0) {
 
@@ -373,6 +421,9 @@ Docs.Search = (function (that) {
                 link: that.escapeAttr(value.item.permalink || ''),
                 tags: value.item.tags,
                 categories: value.item.categories,
+                // Shown when all sets are listed together; within one set it would repeat on every result
+                set: !that.setTitle(that.set) && that.setTitle(value.item.set)
+                    ? '<span class="search-set">' + that.escapeHtml(that.setTitle(value.item.set)) + '</span>' : '',
                 snippet: snippet
             });
 
@@ -471,6 +522,16 @@ Docs.Search = (function (that) {
         });
     }
 
+    that.set = that.param("set").trim();
+    // A new search from this page stays in the set the results are narrowed to.
+    if (that.setTitle(that.set)) {
+        $('.search-box-side form').each(function () {
+            var form = $(this);
+            if (!form.find('input[name="set"]').length) {
+                form.append($('<input type="hidden" name="set">').val(that.set));
+            }
+        });
+    }
     that.searchQuery = that.param("s").trim();
     if (that.searchQuery) {
         that.search.val(that.searchQuery).closest('form').addClass('active');

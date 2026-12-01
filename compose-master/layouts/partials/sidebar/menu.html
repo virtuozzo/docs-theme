@@ -2,7 +2,18 @@
   The docs menu of the current language: sidebar/menu-data.html plus menu.json, the whole tree that
   sidebar.js loads when a branch not in the page is opened. Call it with partialCached, keyed by
   language: it is the same for every page of a language.
+
+  With params.docSets the context is dict "set" (an item of docsets/list.html): the menu of that set
+  only, with its own menu JSON. Key the partialCached call by language and set id.
 */ -}}
-{{- $data := partial "sidebar/menu-data.html" (dict "entries" site.Menus.docs "prefix" "" "level" 1) -}}
-{{- $json := resources.FromString (printf "menu/%s.json" site.Language.Lang) ($data.tree | jsonify) | fingerprint "md5" -}}
+{{- $entries := site.Menus.docs -}}
+{{- $name := site.Language.Lang -}}
+{{- if reflect.IsMap . -}}
+  {{- with .set -}}
+    {{- $entries = .entries -}}
+    {{- $name = printf "%s-%s" site.Language.Lang .id -}}
+  {{- end -}}
+{{- end -}}
+{{- $data := partial "sidebar/menu-data.html" (dict "entries" $entries "prefix" "" "level" 1) -}}
+{{- $json := resources.FromString (printf "menu/%s.json" $name) ($data.tree | jsonify) | fingerprint "md5" -}}
 {{- return (merge $data (dict "json" $json.Permalink)) -}}
