@@ -5,16 +5,17 @@ $doc-sets-height: 46px
 .doc-sets
   position: sticky
   z-index: 19
-  // The header is fixed; these are its heights (.main-content-wrapper padding-top in main.sass)
+  // The header is fixed; these are its heights less the 1px border, which the row's own replaces
   top: 57px
   flex: 0 0 100%
   width: 100%
   background: var(--bg)
   border-bottom: 1px solid var(--border)
   @media (max-width: 1200px)
-    top: 62px
+    top: 65px
+  // Up to 1024px the header is not fixed (_nav.sass) and scrolls away: the row sticks to the top
   @media (max-width: 1024px)
-    top: 50px
+    top: 0
 
   ul
     display: flex
@@ -71,6 +72,9 @@ $doc-sets-height: 46px
       max-height: none
   h1, h2, h3, h4, h5
     scroll-margin-top: 85px + $doc-sets-height
+    // No fixed header there: the usual margin already clears the row
+    @media (max-width: 1024px)
+      scroll-margin-top: 85px
 
 // Search results: filter by doc set, and the set of each result
 .search-sets
