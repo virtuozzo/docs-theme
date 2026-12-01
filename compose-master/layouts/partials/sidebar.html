@@ -30,6 +30,11 @@
                         {{- with $searchPage }}{{ if ne .Language.Lang site.Language.Lang }}
                         <input type="hidden" name="lang" value="{{ site.Language.Lang }}">
                         {{- end }}{{ end }}
+                        {{- /* params.docSets: a search from a page of a doc set starts in that set (search.js);
+                               from home and other pages of no set, in all sets */ -}}
+                        {{- with partial "docsets/own.html" . }}
+                        <input type="hidden" name="set" value="{{ . }}">
+                        {{- end }}
                         <label for="docs-search" class="sr-only">{{ partial "i18n-extended.html" (slice "search" "Search") }}</label>
                         <button type="submit" aria-label="search"></button>
                         <input id="docs-search" type="text" name="s" placeholder="{{ partial "i18n-extended.html" (slice `search` `Search`) }}" required>

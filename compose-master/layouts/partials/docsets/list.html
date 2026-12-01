@@ -19,13 +19,24 @@
   of the set's sidebar). Call with partialCached, keyed by language.
 */ -}}
 {{- $sets := slice -}}
+{{- $known := slice -}}
+{{- range site.Menus.docs }}{{ $known = $known | append .Identifier }}{{ end -}}
+{{- $used := slice -}}
 {{- range site.Params.docSets -}}
+  {{- if not .id }}{{ warnf "params.docSets (%s): a doc set without an id" site.Language.Lang }}{{ end -}}
   {{- $id := print .id -}}
   {{- $sections := .sections | default slice -}}
   {{- $roots := slice -}}
   {{- range site.Menus.docs -}}
     {{- if in $sections .Identifier }}{{ $roots = $roots | append . }}{{ end -}}
   {{- end -}}
+  {{- /* A mistake here is silent in the pages (an empty tab, a section in no sidebar): say it in the build */ -}}
+  {{- range $sections -}}
+    {{- if not (in $known .) }}{{ warnf "params.docSets (%s): section %q of doc set %q is not a root entry of menu.docs" site.Language.Lang . $id }}{{ end -}}
+    {{- if in $used . }}{{ warnf "params.docSets (%s): section %q is in more than one doc set" site.Language.Lang . }}{{ end -}}
+    {{- $used = $used | append . -}}
+  {{- end -}}
+  {{- if not $roots }}{{ warnf "params.docSets (%s): doc set %q has no sections in menu.docs, its tab is empty" site.Language.Lang $id }}{{ end -}}
 
   {{- $url := .url -}}
   {{- if not $url -}}
@@ -48,5 +59,11 @@
 
   {{- $title := trim (partial "i18n-extended.html" (slice (printf "docset-%s" $id) (.title | default $id))) " \t\r\n" -}}
   {{- $sets = $sets | append (dict "id" $id "title" $title "href" $href "sections" $sections "entries" $entries) -}}
+{{- end -}}
+{{- if $sets -}}
+  {{- range site.Menus.docs -}}
+    {{- /* An entry without a weight is not shown in the sidebar at all (sidebar/menu-data.html) */ -}}
+    {{- if and .Weight (not (in $used .Identifier)) }}{{ warnf "params.docSets (%s): section %q of menu.docs is in no doc set, so it is in no sidebar" site.Language.Lang .Identifier }}{{ end -}}
+  {{- end -}}
 {{- end -}}
 {{- return $sets -}}

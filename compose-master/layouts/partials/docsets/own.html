@@ -1,0 +1,33 @@
+{{- /*
+  The doc set a page itself belongs to: its id, or "" for a page of no set (home, search, 404) and
+  for a site without params.docSets. Context: the page.
+    1. front matter docSet: <id>;
+    2. the set whose menu holds the page;
+    3. the set whose sections hold the page's top-level content folder (a page that is not in the menu).
+*/ -}}
+{{- $id := "" -}}
+{{- $sets := partialCached "docsets/list.html" . site.Language.Lang -}}
+{{- if $sets -}}
+  {{- with .Params.docSet -}}
+    {{- range where $sets "id" (print .) }}{{ $id = .id }}{{ end -}}
+  {{- end -}}
+  {{- if not $id -}}
+    {{- $langPrefix := printf "/%s/" site.Language.Lang -}}
+    {{- $path := lower (trim (strings.TrimPrefix $langPrefix (urls.Parse .RelPermalink).Path) "/") -}}
+    {{- if $path -}}
+      {{- range $sets -}}
+        {{- if not $id -}}
+          {{- $menu := partialCached "sidebar/menu.html" (dict "set" .) site.Language.Lang .id -}}
+          {{- if index $menu.paths $path }}{{ $id = .id }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $id -}}
+    {{- $section := .Section -}}
+    {{- range $sets -}}
+      {{- if and (not $id) $section (in .sections $section) }}{{ $id = .id }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $id -}}

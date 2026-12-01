@@ -523,6 +523,15 @@ Docs.Search = (function (that) {
     }
 
     that.set = that.param("set").trim();
+    // A new search from this page stays in the set the results are narrowed to.
+    if (that.setTitle(that.set)) {
+        $('.search-box-side form').each(function () {
+            var form = $(this);
+            if (!form.find('input[name="set"]').length) {
+                form.append($('<input type="hidden" name="set">').val(that.set));
+            }
+        });
+    }
     that.searchQuery = that.param("s").trim();
     if (that.searchQuery) {
         that.search.val(that.searchQuery).closest('form').addClass('active');
