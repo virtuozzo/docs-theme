@@ -1,17 +1,17 @@
 {{- /*
   "On this page": the page's headings in a column on the right of the article, with the heading being
-  read highlighted while the page scrolls (index.js). Enabled by params.pageToc: true, and shown only
-  in the wide layout (params.wideLayout) on a screen with room for the column, 1660px and wider
+  read highlighted while the page scrolls (index.js). An option of the wide layout, which has the room
+  for it: params.wideLayout.pageToc: true (wide-layout.html). Shown on a screen of 1660px and wider
   (_wide.sass); there it takes the place of the headings under the page's item in the sidebar
   (params.sidebarHeadings), which stay on narrower screens.
 
-  The same headings as in the sidebar: h2 to h<params.sidebarHeadingsDepth> (3 by default), without
-  the ids of params.sidebarHeadingsSkip. A page with fewer than two of them has no column.
+  It does not need params.sidebarHeadings to be on, but lists the same headings as the sidebar
+  would: h2 to h<params.sidebarHeadingsDepth> (3 by default), without the ids of
+  params.sidebarHeadingsSkip. A page with fewer than two of them has no column.
   Off for a page with pageToc: false in its front matter, and for a layout that takes the right side
   itself: it sets {{ .Store.Set "pageToc" false }} in its "main" block.
 */ -}}
-{{- /* Without the wide layout there is neither room nor styles for the column */ -}}
-{{- $enabled := and site.Params.pageToc (ne (print site.Params.pageToc) "false") site.Params.wideLayout (ne (print site.Params.wideLayout) "false") .IsPage -}}
+{{- $enabled := and (partial "wide-layout.html" .).pageToc .IsPage -}}
 {{- /* The search and 404 pages show their layout, not their content (as in feedback.html) */ -}}
 {{- if or (in (slice "search" "404") .Layout) (in (slice "search" "404") (path.Base (strings.TrimSuffix "/" (urls.Parse .RelPermalink).Path))) }}{{ $enabled = false }}{{ end -}}
 {{- if isset .Params "pagetoc" }}{{ $enabled = and $enabled .Params.pagetoc }}{{ end -}}

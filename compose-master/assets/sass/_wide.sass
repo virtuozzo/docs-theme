@@ -1,4 +1,4 @@
-// Wide layout (params.wideLayout: true): on a wide screen the page grows from 1280px to 1680px.
+// Wide layout (params.wideLayout, layouts/partials/wide-layout.html): on a wide screen the page grows from 1280px to 1680px.
 // The menu keeps its width, so the room goes to the page: to tables, code and multi-column layouts.
 // Running text keeps a readable line: about the width it has in the standard layout.
 $wide-max: 1680px
@@ -27,7 +27,7 @@ $wide-text: 900px
     #search-results
       max-width: $wide-text
 
-// "On this page" (layouts/partials/page-toc.html, params.pageToc): a column on the right of the
+// "On this page" (layouts/partials/page-toc.html, params.wideLayout.pageToc): a column on the right of the
 // article, on a screen wide enough to leave the article the width it has in the standard layout.
 $toc-width: 240px
 

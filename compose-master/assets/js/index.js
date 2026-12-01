@@ -784,7 +784,7 @@ if (document.readyState === 'loading') {
     });
 })();
 
-// "On this page" (layouts/partials/page-toc.html, params.pageToc): the heading being read is
+// "On this page" (layouts/partials/page-toc.html, params.wideLayout.pageToc): the heading being read is
 // highlighted while the page scrolls: the last one that has reached the top of the page, under the
 // header; at the very end of the page, the last one, which may never get that far up.
 (function initPageToc() {
