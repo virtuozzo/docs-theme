@@ -107,3 +107,9 @@ close:
   other: "关闭"
 on-this-page:
   other: "本页内容"
+
+# Doc sets (params.docSets). A set's label is translated by the key "docset-<id>".
+doc-sets:
+  other: "文档集"
+search-all-sets:
+  other: "全部"

@@ -10,7 +10,7 @@
   <div class="jlc-container">
     <ul>
       {{- range $sets }}
-      <li{{ if eq .id $current }} class="current"{{ end }}><a href="{{ .href }}" data-doc-set="{{ .id }}"{{ if eq .id $current }} aria-current="true"{{ end }}>{{ .title }}</a></li>
+      <li{{ if eq .id $current }} class="current"{{ end }}><a href="{{ .href }}" data-doc-set="{{ .id }}"{{ with .foreign }} hreflang="{{ . }}"{{ end }}{{ if eq .id $current }} aria-current="true"{{ end }}>{{ .title }}</a></li>
       {{- end }}
     </ul>
   </div>

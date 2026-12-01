@@ -107,3 +107,9 @@ close:
   other: "Cerrar"
 on-this-page:
   other: "En esta página"
+
+# Doc sets (params.docSets). A set's label is translated by the key "docset-<id>".
+doc-sets:
+  other: "Secciones de la documentación"
+search-all-sets:
+  other: "Todo"

@@ -5,6 +5,6 @@
 */ -}}
 {{- $id := partial "docsets/own.html" . -}}
 {{- if not $id -}}
-  {{- range first 1 (partialCached "docsets/list.html" . site.Language.Lang) }}{{ $id = .id }}{{ end -}}
+  {{- range first 1 (where (partialCached "docsets/list.html" . site.Language.Lang) "foreign" "") }}{{ $id = .id }}{{ end -}}
 {{- end -}}
 {{- return $id -}}

@@ -17,16 +17,23 @@
     {{- if $path -}}
       {{- range $sets -}}
         {{- if not $id -}}
-          {{- $menu := partialCached "sidebar/menu.html" (dict "set" .) site.Language.Lang .id -}}
-          {{- if index $menu.paths $path }}{{ $id = .id }}{{ end -}}
+          {{- if not .foreign -}}
+            {{- $menu := partialCached "sidebar/menu.html" (dict "set" .) site.Language.Lang .id -}}
+            {{- if index $menu.paths $path }}{{ $id = .id }}{{ end -}}
+          {{- end -}}
         {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
+  {{- /* The page a set's tab leads to: with the section's children at the top of the sidebar
+         (docsets/list.html), the section's own page is not in the set's menu */ -}}
+  {{- if not $id -}}
+    {{- range $sets }}{{ if and (not $id) (not .foreign) (eq .href $.Permalink) }}{{ $id = .id }}{{ end }}{{ end -}}
+  {{- end -}}
   {{- if not $id -}}
     {{- $section := .Section -}}
     {{- range $sets -}}
-      {{- if and (not $id) $section (in .sections $section) }}{{ $id = .id }}{{ end -}}
+      {{- if and (not $id) (not .foreign) $section (in .sections $section) }}{{ $id = .id }}{{ end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

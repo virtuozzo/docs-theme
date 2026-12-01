@@ -107,3 +107,9 @@ close:
   other: "Kapat"
 on-this-page:
   other: "Bu sayfada"
+
+# Doc sets (params.docSets). A set's label is translated by the key "docset-<id>".
+doc-sets:
+  other: "Dokümantasyon setleri"
+search-all-sets:
+  other: "Tümü"

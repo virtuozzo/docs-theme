@@ -12,7 +12,8 @@
 {{- /* params.docSets: results can be narrowed to one doc set (?set=<id>), and each shows its set */ -}}
 {{- $sets := slice -}}
 {{- range partialCached "docsets/list.html" . site.Language.Lang -}}
-  {{- $sets = $sets | append (dict "id" .id "title" .title) -}}
+  {{- /* Not a set of another language: this language's index has no pages of it */ -}}
+  {{- if not .foreign }}{{ $sets = $sets | append (dict "id" .id "title" .title) }}{{ end -}}
 {{- end }}
 <div id="search-results"
      {{- if gt (len $sets) 1 }}
