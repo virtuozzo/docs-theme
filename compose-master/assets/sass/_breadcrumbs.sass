@@ -40,6 +40,24 @@
   .collapsed
     display: none
 
+  // "…" (index.js): the names left out; pressed, the whole path, on as many lines as it takes
+  .breadcrumbs-more button
+    margin: 0
+    padding: 0 4px
+    border: 0
+    border-radius: 3px
+    background: none
+    color: var(--text-muted)
+    font: inherit
+    line-height: inherit
+    cursor: pointer
+    &:hover
+      color: var(--accent)
+  &.expanded ol
+    flex-wrap: wrap
+    white-space: normal
+    overflow: visible
+
   .main & a
     color: var(--text-muted)
     font-weight: 400

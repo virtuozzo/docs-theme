@@ -5,7 +5,8 @@
 
   Always one line (_breadcrumbs.sass, index.js): a long name is cut with an ellipsis (the full name
   is in the link's title), and a path too long for the line keeps its first and last names and
-  shows "…" for the ones between.
+  shows "…" for the ones between; the "…" is a button that brings them back, on as many lines as
+  they take.
 
   Ancestors come from the front matter menu.docs.parent chain, as for the BreadcrumbList of
   schema.html: an ancestor not translated into the current language is skipped, the chain goes on
@@ -27,7 +28,12 @@
   {{- $defHome := (index .Sites 0).Home -}}
   {{- $defMap := partialCached "schema/menu-map.html" $defHome $defHome.Site.Language.Lang -}}
   {{- $cur := "" -}}
-  {{- with .Params.menu -}}{{- with .docs -}}{{- $cur = .parent | default "" -}}{{- end -}}{{- end -}}
+  {{- /* menu: docs and menu: [docs] are not maps and name no parent */ -}}
+  {{- $m := .Params.menu -}}
+  {{- if reflect.IsMap $m -}}
+    {{- $d := index $m "docs" -}}
+    {{- if reflect.IsMap $d }}{{ $cur = index $d "parent" | default "" }}{{ end -}}
+  {{- end -}}
   {{- $ancestors := slice -}}
   {{- $stop := false -}}
   {{- range seq 10 -}}
@@ -54,7 +60,7 @@
   {{- if and (eq (len $crumbs) 1) (eq $setHref .Permalink) }}{{ $crumbs = slice }}{{ end -}}
 
   {{- with $crumbs }}
-<nav class="breadcrumbs" aria-label="{{ trim (partial "i18n-extended.html" (slice "breadcrumbs" "Breadcrumbs")) " \t\r\n" }}">
+<nav class="breadcrumbs" aria-label="{{ trim (partial "i18n-extended.html" (slice "breadcrumbs" "Breadcrumbs")) " \t\r\n" }}" data-more="{{ trim (partial "i18n-extended.html" (slice "breadcrumbs-more" "Show the full path")) " \t\r\n" }}">
   <ol>
     {{- range . }}
     <li><a href="{{ .url }}" title="{{ .name | plainify | htmlUnescape }}">{{ .name | safeHTML }}</a></li>

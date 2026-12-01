@@ -740,10 +740,26 @@ if (document.readyState === 'loading') {
     var list = nav && nav.querySelector('ol');
     if (!list) { return; }
     var crumbs = Array.prototype.slice.call(list.children);
+    // "…" for the names left out: a button, so that they are a click or a key press away for everyone
     var more = document.createElement('li');
     more.className = 'breadcrumbs-more';
-    more.textContent = '\u2026';
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = '\u2026';
+    button.setAttribute('aria-expanded', 'false');
+    more.appendChild(button);
+    var expanded = false;
+    button.addEventListener('click', function () {
+        expanded = true;
+        nav.classList.add('expanded');
+        nav.classList.remove('tight');
+        crumbs.forEach(function (li) { li.classList.remove('collapsed'); });
+        list.removeChild(more);
+        var first = crumbs[1] && crumbs[1].querySelector('a');
+        if (first) { first.focus(); }
+    });
     function fit() {
+        if (expanded) { return; }
         nav.classList.add('fitted');
         nav.classList.remove('tight');
         crumbs.forEach(function (li) { li.classList.remove('collapsed'); });
@@ -752,7 +768,9 @@ if (document.readyState === 'loading') {
         for (var i = 1; i < crumbs.length - 1 && list.scrollWidth > list.clientWidth; i++) {
             crumbs[i].classList.add('collapsed');
             hidden.push(crumbs[i].textContent.trim());
-            more.title = hidden.join(' / ');
+            var label = (nav.getAttribute('data-more') || 'Show the full path') + ': ' + hidden.join(' / ');
+            button.title = label;
+            button.setAttribute('aria-label', label);
             if (!more.parentNode) { list.insertBefore(more, crumbs[1]); }
         }
         if (list.scrollWidth > list.clientWidth) { nav.classList.add('tight'); }
