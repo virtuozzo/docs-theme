@@ -16,10 +16,12 @@
   {{- $crumbs := slice -}}
   {{- $setHref := "" -}}
   {{- $setTitle := "" -}}
+  {{- $setSection := "" -}}
   {{- with partial "docsets/own.html" . -}}
     {{- range where (partialCached "docsets/list.html" $ site.Language.Lang) "id" . -}}
       {{- $setHref = .href -}}
       {{- $setTitle = .title -}}
+      {{- if .hoisted }}{{ $setSection = index .sections 0 }}{{ end -}}
       {{- $crumbs = $crumbs | append (dict "name" .title "url" .href) -}}
     {{- end -}}
   {{- end -}}
@@ -42,8 +44,10 @@
       {{- if eq $e.url $.Permalink -}}
         {{- $stop = true -}}
       {{- else -}}
-        {{- /* A set named after its only section ("API Reference"): one crumb, not the name twice */ -}}
-        {{- if not (and (eq $e.url $setHref) (eq (lower (plainify $e.name)) (lower $setTitle))) }}{{ $ancestors = $ancestors | append $e }}{{ end -}}
+        {{- /* One crumb, not two for the same place: the only section of a set that shows its children
+               at the top of the sidebar (set "API", section "API Reference"), and a section the set
+               is named after */ -}}
+        {{- if not (or (eq $cur $setSection) (and (eq $e.url $setHref) (eq (lower (plainify $e.name)) (lower $setTitle)))) }}{{ $ancestors = $ancestors | append $e }}{{ end -}}
         {{- $cur = $e.parent -}}
       {{- end -}}
     {{- else if and (not $stop) $cur (isset $defMap $cur) -}}
