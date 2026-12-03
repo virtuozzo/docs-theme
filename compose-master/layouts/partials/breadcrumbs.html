@@ -21,7 +21,7 @@
     {{- range where (partialCached "docsets/list.html" $ site.Language.Lang) "id" . -}}
       {{- $setHref = .href -}}
       {{- $setTitle = .title -}}
-      {{- if .hoisted }}{{ $setSection = index .sections 0 }}{{ end -}}
+      {{- $setSection = .hoisted -}}
       {{- $crumbs = $crumbs | append (dict "name" .title "url" .href) -}}
     {{- end -}}
   {{- end -}}

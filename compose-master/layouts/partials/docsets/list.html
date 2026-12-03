@@ -16,7 +16,7 @@
   params.notice: the two strips together take 126px before the page starts.
 
   Returns a slice of dict: id, title, href (absolute), sections, entries (the top-level menu entries
-  of the set's sidebar), hoisted (true when the entries are the children of the set's only section), foreign ("" or, for a set that only the default language has, that
+  of the set's sidebar), hoisted (the identifier of the set's only section when the entries are its children, or ""), foreign ("" or, for a set that only the default language has, that
   language's code: the tab leads there, and this language has no sidebar or search results for it). Call with partialCached, keyed by language.
 */ -}}
 {{- $sets := slice -}}
@@ -73,10 +73,10 @@
 
   {{- /* print: HUGO_PARAMS_… overrides arrive as strings */ -}}
   {{- $entries := $roots -}}
-  {{- $hoisted := false -}}
+  {{- $hoisted := "" -}}
   {{- if and (eq (len $roots) 1) (ne (print .hoist) "false") -}}
     {{- $entries = (index $roots 0).Children -}}
-    {{- $hoisted = true -}}
+    {{- $hoisted = (index $roots 0).Identifier -}}
   {{- end -}}
 
   {{- $title := trim (partial "i18n-extended.html" (slice (printf "docset-%s" $id) (.title | default $id))) " \t\r\n" -}}
