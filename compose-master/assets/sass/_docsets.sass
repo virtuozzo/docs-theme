@@ -17,10 +17,15 @@ $doc-sets-height: 46px
   @media (max-width: 1024px)
     top: 0
 
-  // In step with the logo: the header's container has other paddings there (_nav.sass)
-  @media (min-width: 1025px) and (max-width: 1345px)
+  // Beside the menu, the tabs start where the page does, not above the menu: the row's container
+  // takes the measures of the page's (.container, _base.sass) and the tabs leave the menu's width
+  // (.aside) free. Up to 1024px there is no menu beside the page, and the tabs start at the edge.
+  @media (min-width: 1025px)
     .jlc-container
-      padding: 0 30px
+      padding: 0 20px
+    // (more specific than the list's own margin below)
+    .jlc-container > ul
+      margin-left: 30%
 
   ul
     display: flex
@@ -64,6 +69,8 @@ $doc-sets-height: 46px
     padding: 0 15px
   ul
     gap: 24px
+  .jlc-container > ul
+    margin-left: 0
   @media (max-width: 1024px)
     display: block
 

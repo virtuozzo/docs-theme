@@ -15,6 +15,10 @@ $wide-text: 900px
       flex: 0 0 $wide-aside
       max-width: $wide-aside
 
+    // The doc sets row starts with the page, after the menu's width (_docsets.sass)
+    .doc-sets:not(.doc-sets--aside) .jlc-container > ul
+      margin-left: $wide-aside
+
     .main
       flex: 1 1 0
       min-width: 0
