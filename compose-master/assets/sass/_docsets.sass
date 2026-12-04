@@ -17,15 +17,24 @@ $doc-sets-height: 46px
   @media (max-width: 1024px)
     top: 0
 
-  // Beside the menu, the tabs start where the page does, not above the menu: the row's container
-  // takes the measures of the page's (.container, _base.sass) and the tabs leave the menu's width
-  // (.aside) free. Up to 1024px there is no menu beside the page, and the tabs start at the edge.
+  // Beside the menu, the row belongs to the page, not to the menu: it starts where the page does and
+  // the menu stands on its left, from the top (.has-doc-sets .aside below). The row's container takes
+  // the measures of the page's (.container, _base.sass) and the tabs leave the menu's width (.aside)
+  // free; the bar itself, its background and line, is the list's, so nothing is drawn above the menu
+  // and a click there reaches it. Up to 1024px there is no menu beside the page: the row is the full
+  // width and the tabs start at the edge.
   @media (min-width: 1025px)
+    background: none
+    border-bottom: 0
+    pointer-events: none
     .jlc-container
       padding: 0 20px
     // (more specific than the list's own margin below)
     .jlc-container > ul
       margin-left: 30%
+      background: var(--bg)
+      border-bottom: 1px solid var(--border)
+      pointer-events: auto
 
   ul
     display: flex
@@ -74,12 +83,28 @@ $doc-sets-height: 46px
   @media (max-width: 1024px)
     display: block
 
+// The copy in the menu is an ordinary full-width bar
+.doc-sets--aside
+  background: var(--bg)
+  border-bottom: 1px solid var(--border)
+  pointer-events: auto
+  .jlc-container > ul
+    border-bottom: 0
+
 // Whatever is placed under the fixed header moves down by the row
 .has-doc-sets
   .sticky
     top: 100px + $doc-sets-height
   .aside-menu .aside-menu-wrapp
     max-height: calc(70vh - #{$doc-sets-height})
+  // Except the menu beside the page, which the row is not above: it starts level with the row
+  @media (min-width: 1025px)
+    .aside
+      margin-top: -$doc-sets-height
+      > .sticky
+        top: 100px
+    .aside-menu .aside-menu-wrapp
+      max-height: 70vh
   h1, h2, h3, h4, h5
     scroll-margin-top: 85px + $doc-sets-height
     // No fixed header there: the usual margin already clears the row
