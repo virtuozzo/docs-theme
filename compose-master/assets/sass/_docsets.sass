@@ -1,6 +1,8 @@
 // Doc sets (params.docSets): the switcher row under the header (layouts/partials/docsets/nav.html),
 // its copy in the phone menu, and the set filter of the search results (search.js).
 $doc-sets-height: 46px
+// Space above and below the menu beside the page
+$menu-gap: 16px
 
 .doc-sets
   position: sticky
@@ -97,14 +99,29 @@ $doc-sets-height: 46px
     top: 100px + $doc-sets-height
   .aside-menu .aside-menu-wrapp
     max-height: calc(70vh - #{$doc-sets-height})
-  // Except the menu beside the page, which the row is not above: it starts level with the row
+  // Except the menu beside the page, which the row is not above. It stands $menu-gap under the banner,
+  // and under the header once the page is scrolled, and takes the height of the window: the list of
+  // sections fills what the search box leaves, and scrolls there.
   @media (min-width: 1025px)
     .aside
-      margin-top: -$doc-sets-height
+      // 40px: the page's own space above its content (.main-content-wrapper > .container, main.sass)
+      margin-top: -($doc-sets-height + 40px - $menu-gap)
       > .sticky
-        top: 100px
-    .aside-menu .aside-menu-wrapp
-      max-height: 70vh
+        top: 57px + $menu-gap
+        @media (max-width: 1200px)
+          top: 65px + $menu-gap
+    .aside-menu
+      display: flex
+      flex-direction: column
+      max-height: calc(100vh - #{57px + 2 * $menu-gap})
+      @media (max-width: 1200px)
+        max-height: calc(100vh - #{65px + 2 * $menu-gap})
+      > *
+        flex: 0 0 auto
+      .aside-menu-wrapp
+        flex: 1 1 auto
+        min-height: 0
+        max-height: none
   h1, h2, h3, h4, h5
     scroll-margin-top: 85px + $doc-sets-height
     // No fixed header there: the usual margin already clears the row
