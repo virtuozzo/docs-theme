@@ -115,6 +115,23 @@
                     try {
                         saved = sessionStorage.getItem('docs-menu-scroll:' + (w.getAttribute('data-menu') || '').replace(/\.[0-9a-f]{32}\.json$/, ''));
                     } catch (e) {}
+                    // Where the menu starts in the window, for its height (_docsets.sass): under the banner
+                    // before the page is scrolled, under the header after. Never above the place it
+                    // sticks to: at the end of the page the footer pushes it up, and it keeps its height.
+                    var box = w.closest('.aside-menu'), stick = box && box.closest('.sticky'), queued = false;
+                    function fit() {
+                        queued = false;
+                        if (!box || !box.offsetHeight) { return; }
+                        var stuck = stick ? parseFloat(getComputedStyle(stick).top) || 0 : 0;
+                        box.style.setProperty('--menu-top', Math.round(Math.max(box.getBoundingClientRect().top, stuck)) + 'px');
+                    }
+                    function refit() {
+                        if (!queued) { queued = true; requestAnimationFrame(fit); }
+                    }
+                    fit();
+                    window.addEventListener('scroll', refit, {passive: true});
+                    window.addEventListener('resize', refit);
+                    window.addEventListener('load', refit);
                     function place() {
                         var cur = w.querySelector('.current-page > .aside-menu-item');
                         if (saved !== null && cur) {

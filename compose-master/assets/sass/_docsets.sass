@@ -113,22 +113,18 @@ $menu-gap: 16px
     .aside-menu
       display: flex
       flex-direction: column
-      max-height: calc(100vh - #{57px + 2 * $menu-gap})
+      // --menu-top: where the menu starts in the window (sidebar.html sets it while the page scrolls):
+      // lower before the page is scrolled, when the banner is above it. The menu then ends in the
+      // window at any scroll, with its fixed entries (params.sidebarLinks) in view.
+      max-height: calc(100vh - var(--menu-top, #{57px + $menu-gap}) - #{$menu-gap})
       @media (max-width: 1200px)
-        max-height: calc(100vh - #{65px + 2 * $menu-gap})
+        max-height: calc(100vh - var(--menu-top, #{65px + $menu-gap}) - #{$menu-gap})
       > *
         flex: 0 0 auto
       .aside-menu-wrapp
         flex: 1 1 auto
         min-height: 0
         max-height: none
-      // The fixed entries (params.sidebarLinks) stay in the window before the page is scrolled too,
-      // when the banner pushes the end of the menu under its lower edge
-      .aside-menu-links
-        position: sticky
-        bottom: $menu-gap
-        border-bottom: 1px solid var(--border)
-        margin-bottom: -1px
   h1, h2, h3, h4, h5
     scroll-margin-top: 85px + $doc-sets-height
     // No fixed header there: the usual margin already clears the row
