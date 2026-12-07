@@ -1,7 +1,9 @@
 {{- /*
   Breadcrumbs above the page title (params.breadcrumbs: true): the page's place in the docs menu, as
   links to its ancestors. The page itself is not repeated: its title is the heading right below.
-  With doc sets (params.docSets) the path starts with the page's set.
+  With doc sets (params.docSets) the path starts with the page's set. The page a set's tab leads to
+  shows the set too, although the link leads to the page itself: every page of a set then starts
+  with the same line.
 
   Always one line (_breadcrumbs.sass, index.js): a long name is cut with an ellipsis (the full name
   is in the link's title), and a path too long for the line keeps its first and last names and
@@ -60,8 +62,6 @@
   {{- range $i := seq $n -}}
     {{- $crumbs = $crumbs | append (index $ancestors (sub $n $i)) -}}
   {{- end -}}
-  {{- /* The set's own landing page: the crumb would lead to the page it is on */ -}}
-  {{- if and (eq (len $crumbs) 1) (eq $setHref .Permalink) }}{{ $crumbs = slice }}{{ end -}}
 
   {{- with $crumbs }}
 <nav class="breadcrumbs" aria-label="{{ trim (partial "i18n-extended.html" (slice "breadcrumbs" "Breadcrumbs")) " \t\r\n" }}" data-more="{{ trim (partial "i18n-extended.html" (slice "breadcrumbs-more" "Show the full path")) " \t\r\n" }}">
