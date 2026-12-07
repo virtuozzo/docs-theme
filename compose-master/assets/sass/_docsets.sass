@@ -122,6 +122,13 @@ $menu-gap: 16px
         flex: 1 1 auto
         min-height: 0
         max-height: none
+      // The fixed entries (params.sidebarLinks) stay in the window before the page is scrolled too,
+      // when the banner pushes the end of the menu under its lower edge
+      .aside-menu-links
+        position: sticky
+        bottom: $menu-gap
+        border-bottom: 1px solid var(--border)
+        margin-bottom: -1px
   h1, h2, h3, h4, h5
     scroll-margin-top: 85px + $doc-sets-height
     // No fixed header there: the usual margin already clears the row

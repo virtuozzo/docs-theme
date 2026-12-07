@@ -151,6 +151,8 @@
                     }
                 }());
                 </script>
+                {{- /* Fixed entries under the menu (params.sidebarLinks) */ -}}
+                {{- partial "sidebar/links.html" . }}
             {{ end }}
         </div>
     </div>
