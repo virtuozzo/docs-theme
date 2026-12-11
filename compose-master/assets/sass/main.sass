@@ -228,16 +228,17 @@ footer
   padding-top: 15px
   margin-top: 0
 
-// Home: the "Get started" button (index.html) sits in the middle of the space under the text, which
-// is tall when the menu is longer than the text. The page's other blocks keep their places: they are
-// flex items now, hence flex: 0 0 auto over the 100% that .page-home gives p and .logolinks above.
+// Home: the "Get started" button (index.html) keeps its place under the text. It is not centred in
+// the space under the text: that space grows when the menu is expanded, and the button would move.
+// The page's other blocks keep their places: they are flex items, hence flex: 0 0 auto over the
+// 100% that .page-home gives p and .logolinks above.
 .page-home .main-content-wrapper .main
   display: flex
   flex-direction: column
   > *
     flex: 0 0 auto
   > .home-cta
-    margin: auto 0
+    margin: 0
   // Right after a paragraph there is no gap above the button but the 8px of the paragraph; under it
   // the wrapper leaves 40px
   > p + .home-cta
