@@ -1,0 +1,39 @@
+{{- /*
+  Fixed entries under the sidebar menu (params.sidebarLinks): resources that are worth one click from
+  any page, such as the API contract or llms.txt. They do not scroll with the menu: on a site with
+  doc sets, where the menu takes the height of the window (_docsets.sass), they stay at its bottom;
+  elsewhere they close the menu box.
+
+    params:
+      sidebarLinks:
+        - title: OpenAPI schema        # the label; with an id, the i18n key "sidebar-link-<id>" translates it
+          id: openapi                  # optional
+          url: /api/openapi.json       # from the docs root, or a full URL
+          sets: [api]                  # optional: only in the menus of these doc sets (params.docSets)
+          external: true               # opens in a new tab, with the arrow; by default true for a full URL
+
+  Keep the list to two or three entries: each takes a line from the menu on every page.
+  Context: the page.
+*/ -}}
+{{- $set := partial "docsets/current.html" . -}}
+{{- $links := slice -}}
+{{- range site.Params.sidebarLinks -}}
+  {{- $sets := .sets | default slice -}}
+  {{- if not (reflect.IsSlice $sets) }}{{ $sets = slice (print $sets) }}{{ end -}}
+  {{- if and .title .url (or (not $sets) (in $sets $set)) -}}
+    {{- $url := print .url -}}
+    {{- $full := strings.HasPrefix $url "http" -}}
+    {{- $external := $full -}}
+    {{- if isset . "external" }}{{ $external = eq (print .external) "true" }}{{ end -}}
+    {{- $title := .title -}}
+    {{- with .id }}{{ $title = trim (partial "i18n-extended.html" (slice (printf "sidebar-link-%s" .) $title)) " \t\r\n" }}{{ end -}}
+    {{- $links = $links | append (dict "title" $title "href" (cond $full $url (strings.TrimPrefix "/" $url | absURL)) "external" $external) -}}
+  {{- end -}}
+{{- end -}}
+{{- with $links }}
+<ul class="aside-menu-links">
+  {{- range . }}
+  <li{{ if .external }} class="external"{{ end }}><a href="{{ .href }}"{{ if .external }} target="_blank" rel="noopener"{{ end }}>{{ .title }}</a></li>
+  {{- end }}
+</ul>
+{{- end -}}

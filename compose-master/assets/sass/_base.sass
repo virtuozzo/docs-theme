@@ -1312,6 +1312,43 @@ aside
             color: var(--text-muted)
             &:hover
               color: var(--accent-light)
+    // Fixed entries under the menu (layouts/partials/sidebar/links.html, params.sidebarLinks)
+    .aside-menu-links
+      margin: 0
+      padding: 6px 0
+      list-style: none
+      border-top: 1px solid var(--border)
+      border-radius: 0 0 6px 6px
+      background: var(--bg)
+      li
+        margin: 0
+        padding: 0
+      a
+        display: block
+        position: relative
+        padding: 6px 44px 6px 18px
+        color: var(--text)
+        font-size: 14px
+        line-height: 20px
+        text-decoration: none
+        &:hover
+          color: var(--accent-light)
+      // The arrow of an entry that leaves the docs pages
+      .external a:after
+        content: ''
+        position: absolute
+        right: 18px
+        top: 0
+        bottom: 0
+        width: 10px
+        height: 10px
+        margin: auto
+        background: currentColor
+        opacity: .55
+        -webkit-mask: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 1h7v7M9 1 1 9' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        mask: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 1h7v7M9 1 1 9' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        @media (max-width: 900px)
+          right: 15px
     #go-lang-menu 
       img 
         width: 32px
