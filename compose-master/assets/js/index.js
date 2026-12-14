@@ -837,3 +837,28 @@ if (document.readyState === 'loading') {
     window.addEventListener('resize', schedule);
     update();
 })();
+
+// Portal layout (sidebar.html): Ctrl+K, or Cmd+K on a Mac, puts the cursor in the search box. The
+// hint in the box names the key of the visitor's system.
+(function initSearchKey() {
+    var hint = document.querySelector('.search-key');
+    var input = document.getElementById('docs-search');
+    if (!hint || !input) {
+        return;
+    }
+    var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    if (mac) {
+        hint.textContent = '\u2318 K';
+    }
+    document.addEventListener('keydown', function (event) {
+        if ((event.key === 'k' || event.key === 'K') && (mac ? event.metaKey : event.ctrlKey) && !event.altKey && !event.shiftKey) {
+            // Phones and tablets: the search box is in the menu, which is closed
+            if (!input.offsetParent) {
+                return;
+            }
+            event.preventDefault();
+            input.focus();
+            input.select();
+        }
+    });
+}());

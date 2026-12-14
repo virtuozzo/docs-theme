@@ -1,6 +1,8 @@
+{{- $portal := (partial "portal/settings.html" .) -}}
 <aside class="aside">
     <div class="menu-items-wrap sticky">
         <div class="aside-menu">
+            {{- if $portal.on }}{{ partial "portal/brand.html" . }}{{ end }}
             {{ if and (isset .Params "sidebar") (eq .Params.sidebar "toc") }}
                 <aside class="table-of-content">
                 <h2>Contents</h2>
@@ -8,7 +10,7 @@
                 </aside>
             {{ else }}
                 <div class="search-box-side" id="search-box-side">
-                    {{ if .Site.Params.versions }}
+                    {{ if and .Site.Params.versions (not $portal.on) }}
                     <div class="versions">
                         <span class="current">
                             {{ .Site.Params.version }}
@@ -38,6 +40,8 @@
                         <label for="docs-search" class="sr-only">{{ partial "i18n-extended.html" (slice "search" "Search") }}</label>
                         <button type="submit" aria-label="search"></button>
                         <input id="docs-search" type="text" name="s" placeholder="{{ partial "i18n-extended.html" (slice `search` `Search`) }}" required>
+                        {{- /* Portal layout: the key that puts the cursor here (index.js) */ -}}
+                        {{- if $portal.on }}<kbd class="search-key" aria-hidden="true">Ctrl K</kbd>{{ end }}
                         <span class="clear-search"></span>
                     </form>
                         {{ if .IsTranslated }}
@@ -65,10 +69,10 @@
                         </div>
                     {{ end }}
                     </div>
-                    <div class="hide-sidebar-menu"></div>
+                    {{ if not $portal.on }}<div class="hide-sidebar-menu"></div>{{ end }}
                 </div> 
                 {{- /* Phones: the header row of doc sets is under the open menu, so the menu has its own */ -}}
-                {{- partial "docsets/nav.html" (dict "page" . "class" "doc-sets--aside") }}
+                {{- if not $portal.on }}{{ partial "docsets/nav.html" (dict "page" . "class" "doc-sets--aside") }}{{ end }}
                 {{- /* The page holds the first levels of the menu (params.sidebarDepth, 3 by default) and the
                        branch of the current page; the whole tree is in menu.json (data-menu), from which
                        sidebar.js renders any deeper branch when it is opened. The full tree in every page
@@ -170,6 +174,10 @@
                 </script>
                 {{- /* Fixed entries under the menu (params.sidebarLinks) */ -}}
                 {{- partial "sidebar/links.html" . }}
+                {{- /* Portal layout: the way to the site, under everything */ -}}
+                {{- if $portal.siteLink }}
+                <a class="portal-site-link" href="https://www.virtuozzo.com/" target="_blank" rel="noopener">virtuozzo.com</a>
+                {{- end }}
             {{ end }}
         </div>
     </div>

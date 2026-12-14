@@ -267,7 +267,7 @@
     // ---- version and language switchers --------------------------------
 
     function initSwitchers() {
-        ['.versions', '.langs'].forEach(function (selector) {
+        ['.versions', '.langs', '.portal-docs'].forEach(function (selector) {
             document.querySelectorAll(selector + ' span').forEach(function (span) {
                 span.addEventListener('click', function () {
                     span.closest(selector).classList.toggle('active');
@@ -277,7 +277,7 @@
 
         // A click anywhere else closes them.
         document.addEventListener('click', function (event) {
-            ['.versions', '.langs'].forEach(function (selector) {
+            ['.versions', '.langs', '.portal-docs'].forEach(function (selector) {
                 if (!event.target.closest(selector)) {
                     document.querySelectorAll(selector + '.active').forEach(function (el) {
                         el.classList.remove('active');

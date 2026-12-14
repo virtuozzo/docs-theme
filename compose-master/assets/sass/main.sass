@@ -11,7 +11,8 @@
 @import "pagination"
 @import "docsets"
 @import "breadcrumbs"
-{{ if (partial "wide-layout.html" .).on }}@import "wide"{{ end }}
+{{ if or (partial "wide-layout.html" .).on (partial "portal/settings.html" .).on }}@import "wide"{{ end }}
+{{ if (partial "portal/settings.html" .).on }}@import "portal"{{ end }}
 @import "component-youtube-lazy"
 
 html, body

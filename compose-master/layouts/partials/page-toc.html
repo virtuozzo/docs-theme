@@ -11,7 +11,9 @@
   Off for a page with pageToc: false in its front matter, and for a layout that takes the right side
   itself: it sets {{ .Store.Set "pageToc" false }} in its "main" block.
 */ -}}
-{{- $enabled := and (partial "wide-layout.html" .).pageToc .IsPage -}}
+{{- /* Portal layout (portal/settings.html): the column is part of it, and one heading is enough */ -}}
+{{- $portal := (partial "portal/settings.html" .).on -}}
+{{- $enabled := and (or (partial "wide-layout.html" .).pageToc $portal) .IsPage -}}
 {{- /* The search and 404 pages show their layout, not their content (as in feedback.html) */ -}}
 {{- if or (in (slice "search" "404") .Layout) (in (slice "search" "404") (path.Base (strings.TrimSuffix "/" (urls.Parse .RelPermalink).Path))) }}{{ $enabled = false }}{{ end -}}
 {{- if isset .Params "pagetoc" }}{{ $enabled = and $enabled .Params.pagetoc }}{{ end -}}
@@ -21,7 +23,7 @@
   {{- $skip := site.Params.sidebarHeadingsSkip | default slice -}}
   {{- if not (reflect.IsSlice $skip) }}{{ $skip = slice (print $skip) }}{{ end -}}
   {{- $items := trim (partial "page-toc-level.html" (dict "headings" .Fragments.Headings "depth" $depth "skip" $skip)) " \n" -}}
-  {{- if ge (len (findRE `<li` $items 2)) 2 }}
+  {{- if ge (len (findRE `<li` $items 2)) (cond $portal 1 2) }}
 <aside class="page-toc sticky" aria-label="{{ trim (partial "i18n-extended.html" (slice "on-this-page" "On this page")) " \t\r\n" }}">
   <p class="page-toc-title">{{ trim (partial "i18n-extended.html" (slice "on-this-page" "On this page")) " \t\r\n" }}</p>
   <ul>{{ $items | safeHTML }}</ul>

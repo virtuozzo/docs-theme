@@ -5,7 +5,7 @@
 <head>
   {{- partial "head" . }}
 </head>
-<body class="line-numbers page-{{ .Kind }}{{ if gt (len (partialCached "docsets/list.html" . site.Language.Lang)) 1 }} has-doc-sets{{ end }}{{ if (partial "wide-layout.html" .).on }} wide-layout{{ end }}">
+<body class="line-numbers page-{{ .Kind }}{{ if gt (len (partialCached "docsets/list.html" . site.Language.Lang)) 1 }} has-doc-sets{{ end }}{{ if (partial "wide-layout.html" .).on }} wide-layout{{ end }}{{ if (partial "portal/settings.html" .).on }} portal-layout{{ end }}">
 {{- if and (in .Site.BaseURL "virtuozzo.com") (not site.IsServer) }}
 <!-- Google Tag Manager (noscript) -->
 <noscript>
@@ -45,9 +45,16 @@
 </li>
 {{ end }}
 <div class="page-wrapper">
+  {{- $portal := (partial "portal/settings.html" .).on }}
+  {{- /* Portal layout (params.portalLayout): a top bar beside the sidebar instead of the header, no banner */ -}}
+  {{- if $portal }}
+  {{ partial "portal/bar.html" . }}
+  {{- else }}
   <header class="header" id="top">{{- partial "nav" . }}</header>
+  {{- end }}
   <div class="main-content-wrapper">
     {{ $banner := .Params.bannerText | default .Site.Params.notice }}
+    {{- if $portal }}{{ $banner = "" }}{{ end }}
     {{ with $banner }}
     <div class="banner">
       <div class="jlc-container">
@@ -56,7 +63,7 @@
     </div>
     {{ end }}
     {{- /* Doc set switcher (params.docSets): stays under the header while the page scrolls */ -}}
-    {{- partial "docsets/nav.html" (dict "page" .) }}
+    {{- if not $portal }}{{ partial "docsets/nav.html" (dict "page" .) }}{{ end }}
     <div class="container">
 
     {{- partial "sidebar" . }}

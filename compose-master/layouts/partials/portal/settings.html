@@ -1,0 +1,39 @@
+{{- /*
+  The portal layout setting (_portal.sass): a full-height sidebar with the logo, the product name, the
+  version list, the search and the menu; a top bar beside it with the doc set tabs and the links to
+  the site; no banner. Returns dict "on", "product" (the name under the logo), "docs" (the entries of
+  the list of all documentations, empty when it is off) and "siteLink" (the link under the menu).
+
+    params:
+      portalLayout: true              # the layout alone
+      portalLayout:                   # the layout with its options
+        product: Platform             # the name under the logo; by default taken from params.notice
+        docs: true                    # the list of all documentations: true for the theme's list
+                                      # (data/docs_list.yaml), or a list of {title, url}
+        siteLink: false               # no "virtuozzo.com" link under the menu
+
+  print: a HUGO_PARAMS_… override arrives as a string.
+*/ -}}
+{{- $v := site.Params.portalLayout -}}
+{{- $on := false -}}
+{{- $opts := dict -}}
+{{- if reflect.IsMap $v -}}
+  {{- $on = ne (print (index $v "enabled")) "false" -}}
+  {{- $opts = $v -}}
+{{- else if $v -}}
+  {{- $on = ne (print $v) "false" -}}
+{{- end -}}
+{{- $product := "" -}}
+{{- $docs := slice -}}
+{{- $siteLink := false -}}
+{{- if $on -}}
+  {{- $product = index $opts "product" | default (replaceRE `^(Admin )?Documentation Portal for (Virtuozzo )?` "" (print (site.Params.notice | default site.Title))) -}}
+  {{- $list := index $opts "docs" -}}
+  {{- if reflect.IsSlice $list -}}
+    {{- $docs = $list -}}
+  {{- else if eq (print $list) "true" -}}
+    {{- $docs = site.Data.docs_list | default slice -}}
+  {{- end -}}
+  {{- $siteLink = ne (print (index $opts "sitelink")) "false" -}}
+{{- end -}}
+{{- return (dict "on" $on "product" $product "docs" $docs "siteLink" $siteLink) -}}

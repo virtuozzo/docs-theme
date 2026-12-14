@@ -1,0 +1,41 @@
+{{- /*
+  The top of the sidebar in the portal layout: the logo with the theme switch, then the product name,
+  which opens the list of all documentations (params.portalLayout.docs), and the version list.
+*/ -}}
+{{- $portal := partial "portal/settings.html" . -}}
+{{- $logo := site.Params.logo | default "vz_logo.svg" -}}
+<div class="portal-brand">
+  <div class="portal-brand-row">
+    <a class="portal-logo" href="{{ site.Home.Permalink }}">{{ partial "portal/logo.html" . }}</a>
+    {{- if site.Params.darkMode }}
+    {{- $toDark := trim (partial "i18n-extended.html" (slice "theme-dark" "Switch to dark mode")) " \n" }}
+    {{- $toLight := trim (partial "i18n-extended.html" (slice "theme-light" "Switch to light mode")) " \n" }}
+    <button type="button" class="theme-toggle" data-label-dark="{{ $toDark }}" data-label-light="{{ $toLight }}" aria-label="{{ $toDark }}"></button>
+    {{- end }}
+    <span class="hide-sidebar-menu" role="button" aria-label="{{ trim (partial "i18n-extended.html" (slice "close" "Close")) " \n" }}"></span>
+  </div>
+  {{- if or $portal.product $portal.docs site.Params.versions }}
+  <div class="portal-product-row">
+    {{- if $portal.docs }}
+    <div class="portal-docs">
+      <span class="current" role="button" tabindex="0" aria-haspopup="true">{{ $portal.product }}</span>
+      <div class="portal-docs-list">
+        <p>{{ trim (partial "i18n-extended.html" (slice "all-documentation" "All documentation")) " \t\r\n" }}</p>
+        {{- range $portal.docs }}
+        {{- $name := path.Base (strings.TrimSuffix "/" .url) }}
+        <a href="{{ .url }}"{{ if in site.BaseURL (print "/" $name "/") }} aria-current="true"{{ end }}>{{ .title }}</a>
+        {{- end }}
+      </div>
+    </div>
+    {{- else if $portal.product }}
+    <span class="portal-product">{{ $portal.product }}</span>
+    {{- end }}
+    {{- if site.Params.versions }}
+    <div class="versions">
+      <span class="current">{{ site.Params.version }}</span>
+      <div class="versions-list">{{ partial "versions-list.html" . }}</div>
+    </div>
+    {{- end }}
+  </div>
+  {{- end }}
+</div>
