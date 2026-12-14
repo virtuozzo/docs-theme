@@ -9,7 +9,8 @@
   would: h2 to h<params.sidebarHeadingsDepth> (3 by default), without the ids of
   params.sidebarHeadingsSkip. A page with fewer than two of them has no column.
   Off for a page with pageToc: false in its front matter, and for a layout that takes the right side
-  itself: it sets {{ .Store.Set "pageToc" false }} in its "main" block.
+  itself: it sets {{ .Store.Set "pageToc" false }} in its "main" block, or "wide" to keep the
+  column in the portal layout, where it then shows from 1700px.
 */ -}}
 {{- /* Portal layout (portal/settings.html): the column is part of it, and one heading is enough */ -}}
 {{- $portal := (partial "portal/settings.html" .).on -}}
@@ -17,14 +18,17 @@
 {{- /* The search and 404 pages show their layout, not their content (as in feedback.html) */ -}}
 {{- if or (in (slice "search" "404") .Layout) (in (slice "search" "404") (path.Base (strings.TrimSuffix "/" (urls.Parse .RelPermalink).Path))) }}{{ $enabled = false }}{{ end -}}
 {{- if isset .Params "pagetoc" }}{{ $enabled = and $enabled .Params.pagetoc }}{{ end -}}
-{{- if eq (.Store.Get "pageToc") false }}{{ $enabled = false }}{{ end -}}
+{{- /* "wide": a layout with columns of its own (an API page) has the room only in the portal layout,
+     and there from 1700px (_portal.sass) */ -}}
+{{- $late := eq (.Store.Get "pageToc") "wide" -}}
+{{- if or (eq (.Store.Get "pageToc") false) (and $late (not $portal)) }}{{ $enabled = false }}{{ end -}}
 {{- if $enabled -}}
   {{- $depth := int (site.Params.sidebarHeadingsDepth | default 3) -}}
   {{- $skip := site.Params.sidebarHeadingsSkip | default slice -}}
   {{- if not (reflect.IsSlice $skip) }}{{ $skip = slice (print $skip) }}{{ end -}}
   {{- $items := trim (partial "page-toc-level.html" (dict "headings" .Fragments.Headings "depth" $depth "skip" $skip)) " \n" -}}
   {{- if ge (len (findRE `<li` $items 2)) (cond $portal 1 2) }}
-<aside class="page-toc sticky" aria-label="{{ trim (partial "i18n-extended.html" (slice "on-this-page" "On this page")) " \t\r\n" }}">
+<aside class="page-toc sticky{{ if $late }} page-toc--late{{ end }}" aria-label="{{ trim (partial "i18n-extended.html" (slice "on-this-page" "On this page")) " \t\r\n" }}">
   <p class="page-toc-title">{{ trim (partial "i18n-extended.html" (slice "on-this-page" "On this page")) " \t\r\n" }}</p>
   <ul>{{ $items | safeHTML }}</ul>
 </aside>

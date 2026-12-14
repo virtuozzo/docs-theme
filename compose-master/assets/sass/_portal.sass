@@ -13,6 +13,27 @@ $portal-max: 1560px
 $portal-text: 900px
 $portal-toc: 240px
 
+// "On this page" as a column on the right of the article
+=portal-toc
+  display: grid
+  grid-template-columns: minmax(0, 1fr) $portal-toc
+  column-gap: 48px
+  align-content: start
+  > *
+    grid-column: 1
+    min-width: 0
+  > .page-toc
+    display: block
+    position: sticky
+    top: $portal-bar + 32px
+    grid-column: 2
+    grid-row: 1 / span 3
+    align-self: start
+    max-height: calc(100vh - #{$portal-bar + 64px})
+    padding-top: 0
+    overflow-y: auto
+    scrollbar-width: thin
+
 body.portal-layout
   --portal-side: #{$portal-side}
   // Space on the left and right of the content, and where the first tab starts
@@ -59,6 +80,21 @@ body.portal-layout
     scroll-margin-top: $portal-bar + 20px
     @media (max-width: 1024px)
       scroll-margin-top: $portal-bar-phone + $portal-tabs-phone + 16px
+
+  // The site footer: its styles come from the site (head.html) and size it by the window, which the
+  // sidebar takes a part of. Here it follows the room it has.
+  #static-footer
+    #static-footer-top, .static-footer-bottom-top, .static-footer-bottom-bottom
+      width: auto
+      max-width: 1190px
+      margin-right: auto
+      margin-left: auto
+      padding-right: var(--portal-right)
+      padding-left: var(--portal-right)
+    @media (min-width: 577px)
+      .static-footer-menu
+        flex: 1 1 180px
+        width: auto
 
   // ---- top bar -----------------------------------------------------------------------------------
 
@@ -553,29 +589,18 @@ body.portal-layout
         min-height: 0
         max-height: none
 
-  // "On this page" (page-toc.html): a column on the right from 1440px
+  // "On this page" (page-toc.html): a column on the right from 1440px; from 1700px on a page whose
+  // layout has columns of its own (.page-toc--late). The same headings are under the page's item in
+  // the menu (params.sidebarHeadings): once is enough.
   @media (min-width: 1440px)
-    .main:has(> .page-toc)
-      display: grid
-      grid-template-columns: minmax(0, 1fr) $portal-toc
-      column-gap: 48px
-      align-content: start
-      > *
-        grid-column: 1
-        min-width: 0
-      > .page-toc
-        display: block
-        position: sticky
-        top: $portal-bar + 32px
-        grid-column: 2
-        grid-row: 1 / span 3
-        align-self: start
-        max-height: calc(100vh - #{$portal-bar + 64px})
-        padding-top: 0
-        overflow-y: auto
-        scrollbar-width: thin
-    // The same headings are under the page's item in the menu (params.sidebarHeadings): once is enough
-    &:has(.main > .page-toc) .aside-menu .page-headings
+    .main:has(> .page-toc:not(.page-toc--late))
+      +portal-toc
+    &:has(.main > .page-toc:not(.page-toc--late)) .aside-menu .page-headings
+      display: none
+  @media (min-width: 1700px)
+    .main:has(> .page-toc--late)
+      +portal-toc
+    &:has(.main > .page-toc--late) .aside-menu .page-headings
       display: none
 
   .page-toc

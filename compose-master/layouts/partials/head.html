@@ -111,7 +111,7 @@
 {{- end }}
 {{- /* The notice banner (baseof.html) is the LCP element; its background comes from CSS, so the browser
        finds it only after styles.css is parsed. Preload it on pages that show the banner. */}}
-{{- if .Params.bannerText | default .Site.Params.notice }}
+{{- if and (.Params.bannerText | default .Site.Params.notice) (not (partial "portal/settings.html" .).on) }}
 {{- /* Desktop only: on phones (<=768px, main.sass) the banner is a CSS gradient and the image is not used */}}
 <link rel="preload" href='{{ "images/banner.webp" | relURL }}' as="image" type="image/webp" fetchpriority="high" media="(min-width: 769px)">
 {{- end }}

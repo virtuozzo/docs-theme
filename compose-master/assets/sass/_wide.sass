@@ -39,8 +39,9 @@ $toc-width: 240px
   display: none
 
 // From 1660px the article keeps its 900px of text beside the column
+// (the portal layout places the column itself, _portal.sass)
 @media (min-width: 1660px)
-  .wide-layout
+  .wide-layout:not(.portal-layout)
     .main:has(> .page-toc)
       display: grid
       grid-template-columns: minmax(0, 1fr) $toc-width
