@@ -96,6 +96,24 @@ body.portal-layout
         flex: 1 1 180px
         width: auto
 
+  // ...and takes the colours of the scheme in use, light or dark (the site's footer is always dark)
+  div#static-footer
+    background: var(--bg-alt)
+    border-top: 1px solid var(--border)
+    #static-footer-bottom
+      border-top-color: var(--border)
+    .static-footer-menu p
+      color: var(--text)
+    .static-footer-menu ul a, .static-footer-bottom-bottom p
+      color: var(--text-muted)
+    .static-footer-menu ul a:hover
+      color: var(--accent)
+    .static-footer-bottom-bottom a
+      color: var(--accent)
+    // The white logo and the white social icons
+    .static-footer-bottom-top > img, .static-footer-social img
+      filter: var(--footer-image-filter)
+
   // ---- top bar -----------------------------------------------------------------------------------
 
   .portal-bar
@@ -393,6 +411,14 @@ body.portal-layout
     left: auto
     right: 0
 
+  // One line per documentation: the list may be wider than the sidebar, never than the window
+  .portal-docs-list
+    max-width: calc(100vw - 48px)
+    a
+      overflow: hidden
+      text-overflow: ellipsis
+      white-space: nowrap
+
   .portal-docs.active .portal-docs-list, .versions.active .versions-list
     display: block
 
@@ -527,6 +553,8 @@ body.portal-layout
     a
       padding: 8px 32px 8px 14px
       border-radius: 8px
+      font-size: 14px
+      font-weight: 400
       &:hover
         background: var(--bg-soft)
         color: var(--accent)
@@ -539,9 +567,9 @@ body.portal-layout
     padding: 16px 48px 16px 26px
     border-top: 1px solid var(--border)
     color: var(--text)
-    font-size: 15px
+    font-size: 14px
     font-weight: 400
-    line-height: 22px
+    line-height: 20px
     text-decoration: none
     &:hover
       color: var(--accent)
