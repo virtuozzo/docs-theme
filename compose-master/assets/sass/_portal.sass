@@ -78,11 +78,12 @@ body.portal-layout
     height: auto
     min-height: 100%
 
-  // No fixed header above the page. A short page still fills the window: the footer does not jump
-  // when the page grows (the search results arrive after the page).
+  // No fixed header above the page. The search page fills the window, so the footer does not jump
+  // when the results arrive after the page; any other short page has the footer right under it.
   .main-content-wrapper
     padding-top: 0
-    min-height: calc(100vh - #{$portal-bar})
+    &:has(#search-results)
+      min-height: calc(100vh - #{$portal-bar})
     > .container
       max-width: $portal-max
       padding: 32px var(--portal-right) 40px var(--portal-left)
