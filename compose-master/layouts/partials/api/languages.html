@@ -1,0 +1,32 @@
+{{- /*
+  The languages of the example requests on an API operation page, in the order of the switcher; the
+  first one is shown when the page opens. Returns a slice of dict: id, label, chroma (the lexer).
+
+    params:
+      apiReference:
+        languages: [curl, python, javascript]   # default: all of the list below
+
+  Every operation page carries a sample in each language (the site's generator writes them), so a
+  change here needs no regeneration. Call with partialCached.
+*/ -}}
+{{- $known := slice
+  (dict "id" "curl" "label" "cURL" "chroma" "bash")
+  (dict "id" "python" "label" "Python" "chroma" "python")
+  (dict "id" "javascript" "label" "JavaScript" "chroma" "javascript")
+  (dict "id" "php" "label" "PHP" "chroma" "php")
+  (dict "id" "go" "label" "Go" "chroma" "go")
+  (dict "id" "java" "label" "Java" "chroma" "java")
+  (dict "id" "ruby" "label" "Ruby" "chroma" "ruby") -}}
+{{- $want := slice -}}
+{{- with site.Params.apiReference }}{{ with .languages -}}
+  {{- /* HUGO_PARAMS_… overrides arrive as one string */ -}}
+  {{- $want = cond (reflect.IsSlice .) . (split (replace (print .) " " "") ",") -}}
+{{- end }}{{ end -}}
+{{- $langs := slice -}}
+{{- range $want -}}
+  {{- $id := lower (print .) -}}
+  {{- $found := where $known "id" $id -}}
+  {{- if not $found }}{{ warnf "params.apiReference.languages: %q is not a language of the API examples (curl, python, javascript, php, go, java, ruby)" $id }}{{ end -}}
+  {{- if not (where $langs "id" $id) }}{{ $langs = $langs | append $found }}{{ end -}}
+{{- end -}}
+{{- return ($langs | default $known) -}}
