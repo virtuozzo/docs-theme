@@ -400,12 +400,17 @@ body.portal-layout
         top: 16px !important
         transform: rotate(225deg) !important
 
+  // Side by side while both names fit; a longer name moves the versions to a line of their own
+  // (the row wraps), and only a name longer than the sidebar is cut with an ellipsis
   .portal-docs
-    flex: 1 1 0
+    flex: 999 1 auto
     min-width: 0
+    max-width: 100%
 
   .versions
-    flex: 0 0 auto
+    flex: 1 0 auto
+    min-width: 0
+    max-width: 100%
 
   .portal-docs-list, .versions .versions-list
     display: none

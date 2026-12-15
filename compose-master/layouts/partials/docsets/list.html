@@ -8,8 +8,10 @@
           title: Guides               # label; i18n key "docset-<id>" translates it
           url: /getting-started/      # where the label leads; by default the first section's menu URL
           sections: [getting-started, vp-admin]   # identifiers of the root entries of menu.docs
-          hoist: false                # a set of ONE section shows that section's children at the top
-                                      # of the sidebar, unless hoist is false
+          hoist: false                # a set that lists ONE section shows that section's children at
+                                      # the top of the sidebar, unless hoist is false. (A set of several
+                                      # sections keeps them as branches, also in a language that has
+                                      # only one of them: the menu looks the same in every language.)
 
   The row takes the place under the header where the notice banner is (params.notice, baseof.html).
   Both can be shown, the banner above the row, but a site with doc sets is better off without
@@ -85,7 +87,7 @@
     {{- range $roots -}}
       {{- with partial "sidebar/entry-url.html" . }}{{ $crumb = cond (strings.HasPrefix . "http") . (strings.TrimPrefix "/" . | absLangURL) }}{{ end -}}
     {{- end -}}
-  {{- else if and (eq (len $roots) 1) (ne (print .hoist) "false") -}}
+  {{- else if and (eq (len $sections) 1) (eq (len $roots) 1) (ne (print .hoist) "false") -}}
     {{- $entries = (index $roots 0).Children -}}
     {{- $hoisted = (index $roots 0).Identifier -}}
   {{- end -}}
