@@ -34,9 +34,12 @@
   background: var(--bg-alt);
   border: 1px solid var(--border);
   border-radius: 8px;
-  overflow-x: auto;
 }
+/* A long path scrolls on its own line: the method and the "Try it" button stay in view */
 .content .api-endpoint code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
   background: none;
   color: var(--text);
   padding: 0;

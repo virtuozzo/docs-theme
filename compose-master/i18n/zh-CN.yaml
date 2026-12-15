@@ -119,3 +119,10 @@ doc-sets:
   other: "文档集"
 search-all-sets:
   other: "全部"
+
+# Portal layout (params.portalLayout): the title of the list of documentations (portal/brand.html).
+all-documentation:
+  other: "所有文档"
+# Release notes in the sidebar (params.releaseNotes): the row with every release (sidebar/release-notes.html).
+all-releases:
+  other: "所有版本"

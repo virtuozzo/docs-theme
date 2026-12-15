@@ -31,7 +31,7 @@
   {{- range $def.Menus.docs }}{{ $defKnown = $defKnown | append .Identifier }}{{ end -}}
 {{- end -}}
 {{- range site.Params.docSets -}}
-  {{- if not .id }}{{ warnf "params.docSets (%s): a doc set without an id" site.Language.Lang }}{{ end -}}
+  {{- if not .id }}{{ warnf "params.docSets (%s): a doc set without an id is left out" site.Language.Lang }}{{ continue }}{{ end -}}
   {{- $id := print .id -}}
   {{- $sections := .sections | default slice -}}
   {{- $roots := slice -}}

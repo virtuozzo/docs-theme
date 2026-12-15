@@ -267,20 +267,51 @@
     // ---- version and language switchers --------------------------------
 
     function initSwitchers() {
-        ['.versions', '.langs', '.portal-docs'].forEach(function (selector) {
+        var selectors = ['.versions', '.langs', '.portal-docs'];
+
+        function setOpen(box, open) {
+            box.classList.toggle('active', open);
+            var current = box.querySelector('.current');
+            if (current) { current.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+        }
+
+        selectors.forEach(function (selector) {
             document.querySelectorAll(selector + ' span').forEach(function (span) {
+                var box = span.closest(selector);
+                // The name that opens the list is a button for the keyboard and for assistive technology too
+                if (span.classList.contains('current')) {
+                    span.setAttribute('role', 'button');
+                    span.setAttribute('tabindex', '0');
+                    span.setAttribute('aria-haspopup', 'true');
+                    span.setAttribute('aria-expanded', 'false');
+                    span.addEventListener('keydown', function (event) {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            setOpen(box, !box.classList.contains('active'));
+                        }
+                    });
+                }
                 span.addEventListener('click', function () {
-                    span.closest(selector).classList.toggle('active');
+                    setOpen(box, !box.classList.contains('active'));
+                });
+            });
+            document.querySelectorAll(selector).forEach(function (box) {
+                box.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && box.classList.contains('active')) {
+                        setOpen(box, false);
+                        var current = box.querySelector('.current');
+                        if (current) { current.focus(); }
+                    }
                 });
             });
         });
 
         // A click anywhere else closes them.
         document.addEventListener('click', function (event) {
-            ['.versions', '.langs', '.portal-docs'].forEach(function (selector) {
+            selectors.forEach(function (selector) {
                 if (!event.target.closest(selector)) {
                     document.querySelectorAll(selector + '.active').forEach(function (el) {
-                        el.classList.remove('active');
+                        setOpen(el, false);
                     });
                 }
             });
@@ -289,20 +320,38 @@
 
     // ---- mobile panel ----------------------------------------------------
 
-    function closePanel() {
+    var panelButton = null;
+
+    function closePanel(refocus) {
+        var wasOpen = document.body.classList.contains('menu-open');
         document.body.classList.remove('menu-open');
         document.querySelectorAll('.aside-mob').forEach(function (el) {
             el.classList.remove('aside-mob');
         });
+        document.querySelectorAll('.sidebar-menu').forEach(function (el) {
+            el.setAttribute('aria-expanded', 'false');
+        });
+        // Closed from the keyboard, the focus returns to the button that opened the menu
+        if (wasOpen && refocus && panelButton) { panelButton.focus(); }
     }
 
     function initMobile() {
+        document.querySelectorAll('.sidebar-menu').forEach(function (el) {
+            el.setAttribute('aria-expanded', 'false');
+        });
+
         document.addEventListener('click', function (event) {
-            if (event.target.closest('.sidebar-menu')) {
+            var button = event.target.closest('.sidebar-menu');
+            if (button) {
+                panelButton = button;
+                button.setAttribute('aria-expanded', 'true');
                 document.body.classList.add('menu-open');
                 document.querySelectorAll('.aside').forEach(function (el) {
                     el.classList.add('aside-mob');
                 });
+                // The focus goes into the menu, which now covers the button
+                var first = document.querySelector('.aside.aside-mob a[href], .aside.aside-mob button, .aside.aside-mob input:not([type="hidden"])');
+                if (first) { first.focus({preventScroll: true}); }
                 // The menu has a size only now: the inline script of sidebar.html scrolls it to the current page
                 document.querySelectorAll('.aside-menu-wrapp').forEach(function (wrap) {
                     wrap.dispatchEvent(new Event('docs-menu-shown'));
@@ -316,10 +365,26 @@
             }
         });
 
+        document.addEventListener('keydown', function (event) {
+            if (!document.body.classList.contains('menu-open')) { return; }
+            if (event.key === 'Escape') {
+                closePanel(true);
+            } else if ((event.key === 'Enter' || event.key === ' ') && event.target.classList &&
+                       event.target.classList.contains('hide-sidebar-menu')) {
+                event.preventDefault();
+                closePanel(true);
+            }
+        });
+
+        // Wider than the layout's phone menu, the panel has no reason to stay open. Only when the
+        // width changes: an on-screen keyboard changes the height.
+        var limit = document.body.classList.contains('portal-layout') ? 1024 : 900;
+        var width = window.innerWidth;
         window.addEventListener('resize', function () {
-            if (window.innerWidth > 900) {
+            if (window.innerWidth !== width && window.innerWidth > limit) {
                 closePanel();
             }
+            width = window.innerWidth;
         });
     }
 

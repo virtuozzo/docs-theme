@@ -55,8 +55,11 @@ body.portal-layout
     --portal-right: 20px
     --portal-tabs-left: 20px
 
+  // (as tall as the page, not as the window: the top bar sticks for as long as its parent is in view)
   .page-wrapper
     padding-left: var(--portal-side)
+    height: auto
+    min-height: 100%
 
   // No fixed header above the page
   .main-content-wrapper
@@ -115,6 +118,17 @@ body.portal-layout
       filter: var(--footer-image-filter)
 
   // ---- top bar -----------------------------------------------------------------------------------
+
+  // The focus from the keyboard is always shown, also where the theme removes the browser's outline
+  a, button, input, [tabindex], [role="button"]
+    &:focus-visible
+      outline: 2px solid var(--accent-light)
+      outline-offset: 2px
+  .search-wrapper form:focus-within
+    outline: 2px solid var(--accent-light)
+    outline-offset: 2px
+    input:focus-visible
+      outline: 0
 
   .portal-bar
     position: sticky
@@ -189,6 +203,9 @@ body.portal-layout
 
   .portal-links-group
     position: relative
+    // Beside the narrow sidebar the tabs come first: the links to the site wait for more room
+    @media (max-width: 1139.98px)
+      display: none
     > button
       padding: 10px 14px
       border-radius: 8px

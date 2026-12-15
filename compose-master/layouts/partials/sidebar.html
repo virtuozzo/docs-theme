@@ -132,10 +132,13 @@
                     function refit() {
                         if (!queued) { queued = true; requestAnimationFrame(fit); }
                     }
-                    fit();
-                    window.addEventListener('scroll', refit, {passive: true});
-                    window.addEventListener('resize', refit);
-                    window.addEventListener('load', refit);
+                    // (only a site with doc sets reads it)
+                    if (document.body.classList.contains('has-doc-sets')) {
+                        fit();
+                        window.addEventListener('scroll', refit, {passive: true});
+                        window.addEventListener('resize', refit);
+                        window.addEventListener('load', refit);
+                    }
                     function place() {
                         var cur = w.querySelector('.current-page > .aside-menu-item');
                         if (saved !== null && cur) {

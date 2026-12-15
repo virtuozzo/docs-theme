@@ -61,7 +61,7 @@
   var groups = { path: 'Path parameters', query: 'Query parameters', header: 'Headers' };
   var paramSection = el('div');
   Object.keys(groups).forEach(function (where) {
-    var list = op.params.filter(function (p) { return p.in === where; });
+    var list = (op.params || []).filter(function (p) { return p.in === where; });
     if (!list.length) return;
     paramSection.appendChild(el('h3', { text: groups[where] }));
     list.forEach(function (p) {
@@ -123,10 +123,15 @@
   }
 
   function buildRequest() {
-    var base = urlInput.value.trim().replace(/\/+$/, '');
-    if (!/^https:\/\/[^/\s]+/i.test(base) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(base)) {
+    // The address as the browser reads it, not as it looks: https only (http for this computer),
+    // and nothing that would send the request, with the token, somewhere else than shown
+    var address;
+    try { address = new URL(urlInput.value.trim()); } catch (e) { address = null; }
+    var local = address && address.protocol === 'http:' && (address.hostname === 'localhost' || address.hostname === '127.0.0.1');
+    if (!address || !(address.protocol === 'https:' || local) || address.username || address.password || address.search || address.hash) {
       throw new Error('Enter the API address of your platform, starting with https://');
     }
+    var base = address.origin + address.pathname.replace(/\/+$/, '');
     var token = tokenInput.value.trim().replace(/^Bearer\s+/i, '');
     if (!token) throw new Error('Enter an access token.');
     var path = op.path;
@@ -139,7 +144,11 @@
         if (p.required) throw new Error('Fill in ' + p.name + '.');
         return;
       }
-      if (p.in === 'path') path = path.replace('{' + p.name + '}', encodeURIComponent(value));
+      if (p.in === 'path') {
+        // "." and ".." would be resolved by the browser into another path than the one shown
+        if (value === '.' || value === '..') throw new Error(p.name + ' cannot be "' + value + '".');
+        path = path.replace('{' + p.name + '}', encodeURIComponent(value));
+      }
       else if (p.in === 'query') query.push(encodeURIComponent(p.name) + '=' + encodeURIComponent(value));
       else if (p.in === 'header') headers[p.name] = value;
     });

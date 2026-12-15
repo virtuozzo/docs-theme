@@ -124,8 +124,9 @@ search-all-sets:
 generic-link-texts:
   other: "here|click here|this|this link|link|page|this page|more|more info|more information|learn more|read more|see more|details|download"
 
+# Portal layout (params.portalLayout): the title of the list of documentations (portal/brand.html).
 all-documentation:
-  other: All documentation
-
+  other: "All documentation"
+# Release notes in the sidebar (params.releaseNotes): the row with every release (sidebar/release-notes.html).
 all-releases:
-  other: All releases
+  other: "All releases"
