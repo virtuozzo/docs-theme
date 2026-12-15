@@ -67,7 +67,8 @@
     <div class="container">
 
     {{- partial "sidebar" . }}
-    <main class="main">
+    {{- /* pageToc: false in the front matter: the page takes the room of "On this page" too (_portal.sass) */}}
+    <main class="main{{ if and (isset .Params "pagetoc") (not .Params.pagetoc) }} main--full{{ end }}">
       {{- if eq .Section "docs" }}
       {{- partial "document" . }}
       {{- else }}

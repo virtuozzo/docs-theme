@@ -7,7 +7,8 @@
 
   It does not need params.sidebarHeadings to be on, but lists the same headings as the sidebar
   would: h2 to h<params.sidebarHeadingsDepth> (3 by default), without the ids of
-  params.sidebarHeadingsSkip. A page with fewer than two of them has no column.
+  params.sidebarHeadingsSkip. A page with fewer than two of them has no column. (In the portal layout one
+  heading is enough, and a page with no column keeps the column's room empty.)
   Off for a page with pageToc: false in its front matter, and for a layout that takes the right side
   itself: it sets {{ .Store.Set "pageToc" false }} in its "main" block, or "wide" to keep the
   column in the portal layout, where it then shows from 1700px.

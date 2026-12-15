@@ -625,6 +625,12 @@ body.portal-layout
       +portal-toc
     &:has(.main > .page-toc:not(.page-toc--late)) .aside-menu .page-headings
       display: none
+  // A page with no column (no headings, the home page, the search) leaves its room empty, so the
+  // content is as wide as on the other pages and does not jump between them. Not a page that turned
+  // the column off itself (pageToc: false in its front matter, .main--full): it wants the width.
+  @media (min-width: 1440px)
+    .main:not(:has(> .page-toc)):not(.main--full)
+      padding-right: $portal-toc + 48px
   @media (min-width: 1700px)
     .main:has(> .page-toc--late)
       +portal-toc
