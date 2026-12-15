@@ -1,6 +1,6 @@
 // lazy load youtube
 // https://webdesign.tutsplus.com/tutorials/how-to-lazy-load-embedded-youtube-videos--cms-26743
-jQuery(document).ready(function ($) {
+onReady(function () {
     var youtube = document.querySelectorAll(".youtube-lazy");
 
     for (var i = 0; i < youtube.length; i++) {

@@ -3,11 +3,7 @@
         <div class="logo-part">
             <div class="left-header">
                 <a class="jelastic-logo" href="{{ .Site.BaseURL }}">
-                    {{ if .Site.Params.logo }}
-                    <img class="main-logo nolaz {{ .Site.Params.logoClass }}" alt="{{ .Site.Params.pageSeoTitle }}"
-                         width="{{ .Site.Params.logoWidth }}" height="{{ .Site.Params.logoHeight }}"
-                         src="{{ .Site.BaseURL }}images/{{ .Site.Params.logo }}">
-                    {{ end }}
+                    {{ if .Site.Params.logo }}{{ partial "logo.html" (dict "class" "main-logo") }}{{ end }}
                     <img class="mobile-logo nolaz" alt="Virtuozzo logo" width="180" height="35"
                          src="{{ .Site.BaseURL }}images/vz_logo.svg">
                 </a>

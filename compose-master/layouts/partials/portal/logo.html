@@ -1,3 +1,3 @@
-{{- /* The logo of the portal layout: the site's own (params.logo), which may carry the product name, or the Virtuozzo one */ -}}
-{{- $logo := site.Params.logo | default "vz_logo.svg" -}}
-<img class="portal-logo-img nolaz{{ if ne $logo "vz_logo.svg" }} portal-logo-img--custom{{ end }}" alt="{{ site.Params.pageSeoTitle | default "Virtuozzo" }}" width="{{ site.Params.logoWidth | default 180 }}" height="{{ site.Params.logoHeight | default 35 }}" src="{{ print "images/" $logo | absURL }}">
+{{- /* The logo of the portal layout: the site's own or the Virtuozzo one (logo.html) */ -}}
+{{- $own := ne (site.Params.logo | default "vz_logo.svg") "vz_logo.svg" -}}
+{{- partial "logo.html" (dict "class" (printf "portal-logo-img%s" (cond $own " portal-logo-img--custom" ""))) -}}

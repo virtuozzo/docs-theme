@@ -53,8 +53,7 @@
 /* ---- two columns ---------------------------------------------------------------------- */
 /* Where the sticky examples column stops: under the header, and under the doc sets row when the
    site has one (theme, params.docSets). */
-.api-page { --api-top: 84px; }
-.has-doc-sets .api-page { --api-top: 124px; }
+/* (--api-top is set by the theme's styles, which know the heights: main.sass, _docsets.sass, _portal.sass) */
 .api-op { display: block; }
 .api-main, .api-aside { min-width: 0; }
 .api-aside { margin-top: 40px; }
@@ -74,8 +73,8 @@
   .api-aside {
     margin-top: 0;
     position: sticky;
-    top: var(--api-top);
-    max-height: calc(100vh - var(--api-top) - 20px);
+    top: var(--api-top, 84px);
+    max-height: calc(100vh - var(--api-top, 84px) - 20px);
     display: flex;
     flex-direction: column;
   }
@@ -87,7 +86,7 @@
     flex-direction: column;
   }
   /* The request keeps its size up to 45% of the column; the response takes what is left. */
-  .api-aside > .code-block:not(:last-child) { flex-shrink: 0; max-height: calc((100vh - var(--api-top) - 20px) * .45); }
+  .api-aside > .code-block:not(:last-child) { flex-shrink: 0; max-height: calc((100vh - var(--api-top, 84px) - 20px) * .45); }
   .api-aside > .code-block > .code-block-toolbar { flex: 0 0 auto; }
   .api-aside > .code-block > .highlight,
   .api-aside > .code-block > .api-code-panel { flex: 1 1 auto; min-height: 0; }
@@ -477,5 +476,3 @@ dialog.api-try::backdrop { background: rgba(10, 14, 24, .55); }
   white-space: pre;
 }
 
-/* Portal layout (params.portalLayout): no fixed header above the page */
-.portal-layout .api-page, .portal-layout.has-doc-sets .api-page { --api-top: 100px; }

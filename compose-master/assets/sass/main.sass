@@ -79,7 +79,7 @@ footer
 .main-content-wrapper
   display: flex
   flex-wrap: wrap
-  padding-top: 57px
+  padding-top: $header-height
   padding-bottom: 40px
 
 .sticky
@@ -545,3 +545,8 @@ div#search-results.loading:after
     transform: rotate(0deg)
   100%
     transform: rotate(360deg)
+
+// API pages (layout: api, api-reference.css): where their sticky examples column stops, under the
+// header. With doc sets and in the portal layout: _docsets.sass, _portal.sass.
+.api-page
+  --api-top: #{$header-height + 27px}

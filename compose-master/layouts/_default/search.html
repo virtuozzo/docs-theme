@@ -2,11 +2,15 @@
 <h1>{{ partial "i18n-extended.html" (slice "search-results" "Search results") }}</h1>
 {{- /* index.json of every language: a search sent here with ?lang=<code> from a language that has no
        search page of its own still searches that language's pages. */ -}}
+{{- /* The address of an index carries the time of the build (?v=): a server may then let browsers
+       keep the file for long, as it does the other files named by their content, and a new build is
+       still fetched at once. */ -}}
+{{- $v := now.Unix -}}
 {{- $indexes := dict -}}
 {{- range site.Sites -}}
   {{- $lang := .Language.Lang -}}
   {{- with .Home -}}{{- with .OutputFormats.Get "json" -}}
-    {{- $indexes = merge $indexes (dict $lang .Permalink) -}}
+    {{- $indexes = merge $indexes (dict $lang (printf "%s?v=%d" .Permalink $v)) -}}
   {{- end -}}{{- end -}}
 {{- end }}
 {{- /* params.docSets: results can be narrowed to one doc set (?set=<id>), and each shows its set */ -}}
@@ -20,7 +24,7 @@
      data-sets="{{ $sets | jsonify }}"
      data-all-sets="{{ partial "i18n-extended.html" (slice "search-all-sets" "All") }}"
      {{- end }}
-     data-index="{{ "index.json" | absLangURL }}"
+     data-index="{{ "index.json" | absLangURL }}?v={{ $v }}"
      data-lang="{{ site.Language.Lang }}"
      data-indexes="{{ $indexes | jsonify }}"
      data-no-results="{{ partial "i18n-extended.html" (slice "search-no-results" "No matches found") }}"

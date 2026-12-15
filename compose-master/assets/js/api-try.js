@@ -1,8 +1,8 @@
 /*
   "Try it" for the API reference pages (layouts/_default/api.html).
 
-  The reader connects their own platform: the API address and an access token. Requests go straight
-  from the browser to that platform; nothing is sent to the docs site. The address and the token are
+  The reader enters the address of their API and an access token. Requests go straight from the
+  browser to that API; nothing is sent to the docs site. The address and the token are
   kept in sessionStorage, so they last while the tab is open and are gone when it closes.
 
   Each operation page carries its form description in <script class="api-try-data"> (written by
@@ -30,26 +30,26 @@
       "not-set": "(not set)",
       "required": "required",
       "body": "Body",
-      "confirm": "This request changes data on my platform. Send it.",
+      "confirm": "This request changes data. Send it.",
       "send": "Send",
       "close": "Close",
       "response-here": "The response appears here.",
-      "your-platform": "Your platform",
+      "your-platform": "Connection",
       "address": "API address",
-      "address-hint": "The API host of your platform. Requests go from your browser straight to it.",
+      "address-hint": "The address of the API. Requests go from your browser straight to it.",
       "token": "Access token",
       "token-hint": "Sent as Authorization: Bearer. Kept in this tab only, until you close it.",
-      "error-address": "Enter the API address of your platform, starting with https://",
+      "error-address": "Enter the address of the API, starting with https://",
       "error-token": "Enter an access token.",
       "error-required": "Fill in {name}.",
       "error-dots": "{name} cannot be \"{value}\".",
       "error-json": "The body is not valid JSON: {error}",
       "error-confirm": "Tick the box to confirm that this request changes data.",
-      "hint-401": "The platform rejected the token. It may have expired: paste a new one.",
+      "hint-401": "The API rejected the token. It may have expired: paste a new one.",
       "hint-403": "The token is valid, but its roles do not allow this operation.",
       "no-body": "No response body.",
       "sending": "Sending…",
-      "error-network": "The browser could not reach the API. Check the address, that this computer can reach your platform over HTTPS with a trusted certificate, and that the platform accepts requests from other sites.",
+      "error-network": "The browser could not reach the API. Check the address, that this computer can reach it over HTTPS with a trusted certificate, and that the API accepts requests from other sites.",
       "open": "Try it"
   };
   var strings = {};
@@ -89,7 +89,7 @@
   }
 
   // ---- dialog ---------------------------------------------------------------------------
-  var urlInput = el('input', { type: 'url', placeholder: 'https://api.<platform-domain>', autocomplete: 'off', spellcheck: 'false' });
+  var urlInput = el('input', { type: 'url', placeholder: op.server || 'https://api.example.com', autocomplete: 'off', spellcheck: 'false' });
   var tokenInput = el('input', { type: 'password', placeholder: T('token-placeholder'), autocomplete: 'off', spellcheck: 'false' });
   var forget = el('button.api-try-link', { type: 'button', text: T('forget') });
   urlInput.value = store.get(KEY_URL);

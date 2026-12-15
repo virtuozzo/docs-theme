@@ -14,6 +14,23 @@ $portal-text: 900px
 $portal-toc: 240px
 
 // "On this page" as a column on the right of the article
+// "On this page" beside the article (the mixin: _wide.sass)
+=portal-toc
+  +page-toc-column($portal-toc, 48px, calc(100vh - #{$portal-bar + 64px}), 0, $portal-bar + 32px)
+
+body.portal-layout, so the
+// standard layout is not touched, and wins over the rules of _base, _nav, _docsets and _wide.
+$portal-side: 360px
+$portal-side-narrow: 300px
+$portal-bar: 68px
+$portal-bar-phone: 56px
+$portal-tabs-phone: 44px
+// The page beside the sidebar: the bar and the content share it, centred on a wider screen
+$portal-max: 1560px
+$portal-text: 900px
+$portal-toc: 240px
+
+// "On this page" as a column on the right of the article
 =portal-toc
   display: grid
   grid-template-columns: minmax(0, 1fr) $portal-toc
@@ -131,6 +148,10 @@ body.portal-layout
     outline-offset: 2px
     input:focus-visible
       outline: 0
+
+  // API pages (layout: api): where their sticky examples column stops
+  .api-page, &.has-doc-sets .api-page
+    --api-top: #{$portal-bar + 32px}
 
   .portal-bar
     position: sticky
