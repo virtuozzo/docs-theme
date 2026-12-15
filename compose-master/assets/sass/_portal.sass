@@ -545,7 +545,7 @@ body.portal-layout
     ul.page-headings li.page-heading > .aside-menu-item > a:hover
       color: var(--accent)
 
-  // Fixed entries (params.sidebarLinks) and the link to the site, under the menu
+  // Fixed entries under the menu (params.sidebarLinks)
   .aside-menu .aside-menu-links
     padding: 8px 12px
     border-radius: 0
@@ -560,31 +560,6 @@ body.portal-layout
         color: var(--accent)
     .external a:after
       right: 14px
-
-  .portal-site-link
-    display: block
-    position: relative
-    padding: 16px 48px 16px 26px
-    border-top: 1px solid var(--border)
-    color: var(--text)
-    font-size: 14px
-    font-weight: 400
-    line-height: 20px
-    text-decoration: none
-    &:hover
-      color: var(--accent)
-    &:after
-      content: ''
-      position: absolute
-      top: 0
-      right: 26px
-      bottom: 0
-      width: 11px
-      height: 11px
-      margin: auto
-      background: currentColor
-      -webkit-mask: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 1h7v7M9 1 1 9' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-      mask: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 1h7v7M9 1 1 9' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
 
   // Beside the page: the sidebar is fixed, from the top of the window to its bottom, and the menu
   // scrolls between the search and the entries under it
