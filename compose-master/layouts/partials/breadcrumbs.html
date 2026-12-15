@@ -24,7 +24,7 @@
       {{- $setHref = .href -}}
       {{- $setTitle = .title -}}
       {{- $setSection = .hoisted -}}
-      {{- $crumbs = $crumbs | append (dict "name" .title "url" .href) -}}
+      {{- $crumbs = $crumbs | append (dict "name" .title "url" (.crumb | default .href)) -}}
     {{- end -}}
   {{- end -}}
 

@@ -126,3 +126,6 @@ generic-link-texts:
 
 all-documentation:
   other: All documentation
+
+all-releases:
+  other: All releases

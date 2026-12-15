@@ -16,7 +16,7 @@
   params.notice: the two strips together take 126px before the page starts.
 
   Returns a slice of dict: id, title, href (absolute), sections, entries (the top-level menu entries
-  of the set's sidebar), hoisted (the identifier of the set's only section when the entries are its children, or ""), foreign ("" or, for a set that only the default language has, that
+  of the set's sidebar), hoisted (the identifier of the set's only section when the entries are its children, or ""), crumb ("" or, for a set of the release notes section, the section's own page: where the set's name leads in the breadcrumbs, the tab leading to the newest release), foreign ("" or, for a set that only the default language has, that
   language's code: the tab leads there, and this language has no sidebar or search results for it). Call with partialCached, keyed by language.
 */ -}}
 {{- $sets := slice -}}
@@ -52,7 +52,13 @@
   {{- end -}}
   {{- if not (or $roots $foreign) }}{{ warnf "params.docSets (%s): doc set %q has no sections in menu.docs and is left out" site.Language.Lang $id }}{{ end -}}
 
-  {{- $url := .url -}}
+  {{- /* params.releaseNotes: the tab of a set that is the release notes section leads to the newest release */ -}}
+  {{- $releases := dict -}}
+  {{- if eq (len $roots) 1 -}}
+    {{- $r := partial "sidebar/release-notes.html" (index $roots 0) -}}
+    {{- if eq $r.section (index $roots 0).Identifier }}{{ $releases = $r }}{{ end -}}
+  {{- end -}}
+  {{- $url := .url | default $releases.latest -}}
   {{- if not $url -}}
     {{- range first 1 ($roots | default $foreign) -}}
       {{- $url = .URL -}}
@@ -74,13 +80,23 @@
   {{- /* print: HUGO_PARAMS_… overrides arrive as strings */ -}}
   {{- $entries := $roots -}}
   {{- $hoisted := "" -}}
-  {{- if and (eq (len $roots) 1) (ne (print .hoist) "false") -}}
+  {{- /* (the release notes section stays whole: sidebar/menu-data.html shows its rows in its place) */ -}}
+  {{- $crumb := "" -}}
+  {{- if $releases -}}
+    {{- $hoisted = (index $roots 0).Identifier -}}
+    {{- range $roots -}}
+      {{- $u := .URL -}}
+      {{- with .ConfiguredURL }}{{ $u = . }}{{ end -}}
+      {{- with .MenuConfig }}{{ with .URL }}{{ $u = . }}{{ end }}{{ end -}}
+      {{- with $u }}{{ $crumb = cond (strings.HasPrefix . "http") . (strings.TrimPrefix "/" . | absLangURL) }}{{ end -}}
+    {{- end -}}
+  {{- else if and (eq (len $roots) 1) (ne (print .hoist) "false") -}}
     {{- $entries = (index $roots 0).Children -}}
     {{- $hoisted = (index $roots 0).Identifier -}}
   {{- end -}}
 
   {{- $title := trim (partial "i18n-extended.html" (slice (printf "docset-%s" $id) (.title | default $id))) " \t\r\n" -}}
-  {{- if or $roots $foreign }}{{ $sets = $sets | append (dict "id" $id "title" $title "href" $href "sections" $sections "entries" $entries "hoisted" $hoisted "foreign" (cond (gt (len $foreign) 0) $def.Language.Lang "")) }}{{ end -}}
+  {{- if or $roots $foreign }}{{ $sets = $sets | append (dict "id" $id "title" $title "href" $href "sections" $sections "entries" $entries "hoisted" $hoisted "crumb" $crumb "foreign" (cond (gt (len $foreign) 0) $def.Language.Lang "")) }}{{ end -}}
 {{- end -}}
 {{- if $sets -}}
   {{- range site.Menus.docs -}}

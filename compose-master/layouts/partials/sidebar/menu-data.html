@@ -21,7 +21,20 @@
 {{- $paths := dict -}}
 {{- $level := .level -}}
 {{- $i := 0 -}}
-{{- range .entries -}}
+{{- /* params.releaseNotes: the release notes section is two rows in its place (sidebar/release-notes.html) */ -}}
+{{- $entries := .entries -}}
+{{- $releases := (partial "sidebar/release-notes.html" false).section -}}
+{{- if $releases -}}
+  {{- $entries = slice -}}
+  {{- range .entries -}}
+    {{- if eq .Identifier $releases -}}
+      {{- range (partial "sidebar/release-notes.html" .).rows }}{{ $entries = $entries | append . }}{{ end -}}
+    {{- else -}}
+      {{- $entries = $entries | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- range $entries -}}
   {{- if .Weight -}}
     {{- $id := printf "%s%d" $.prefix $i -}}
     {{- $i = add $i 1 -}}
@@ -36,6 +49,7 @@
     {{- $isVirtuozzo := false -}}
     {{- $cls := slice -}}
     {{- if .Children }}{{ $cls = $cls | append "has-children" }}{{ end -}}
+    {{- with .Params.class }}{{ $cls = $cls | append . }}{{ end -}}
     {{- if $URL -}}
       {{- $isRemote = strings.HasPrefix $URL "http" -}}
       {{- $isDocs = in $URL site.Params.hostName -}}

@@ -1,0 +1,15 @@
+{{- /*
+  The newest release under the release notes entry (sidebar/release-notes.html): the entry of any depth
+  marked with menu.docs.params.latest: true, or nil. Args: the menu entries of one level.
+*/ -}}
+{{- $found := false -}}
+{{- range . -}}
+  {{- if not $found -}}
+    {{- if and .Weight .Params.latest -}}
+      {{- $found = . -}}
+    {{- else if .Children -}}
+      {{- $found = partial "sidebar/release-latest.html" .Children -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $found -}}
