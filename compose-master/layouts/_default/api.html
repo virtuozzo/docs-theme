@@ -24,7 +24,7 @@
 {{- if $tryIt }}{{ $scripts = $scripts | append "js/api-try.js" }}{{ end }}
 {{- /* (the stylesheet's url(../images/api/…) are the theme's static/images/api/) */ -}}
 <link rel="stylesheet" href="{{ (resources.Get "css/api-reference.css" | fingerprint "md5").Permalink }}">
-<div class="content api-page">
+<div class="content api-page content--columns">
   {{- .Content }}
 </div>
 {{- /* The other languages and statuses of the example blocks (partials/api/code-group.html) */ -}}

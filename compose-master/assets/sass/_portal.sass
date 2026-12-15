@@ -61,9 +61,11 @@ body.portal-layout
     height: auto
     min-height: 100%
 
-  // No fixed header above the page
+  // No fixed header above the page. A short page still fills the window: the footer does not jump
+  // when the page grows (the search results arrive after the page).
   .main-content-wrapper
     padding-top: 0
+    min-height: calc(100vh - #{$portal-bar})
     > .container
       max-width: $portal-max
       padding: 32px var(--portal-right) 40px var(--portal-left)
@@ -620,7 +622,13 @@ body.portal-layout
   // A page with no column (no headings, the home page, the search) leaves its room empty, so the
   // content is as wide as on the other pages and does not jump between them. Not a page that turned
   // the column off itself (pageToc: false in its front matter, .main--full): it wants the width.
-  @media (min-width: 1440px)
+  // Nor, below 1700px, a page with columns of its own (.content--columns, set by its layout): its
+  // column comes late, at the end of <main>, and room kept until then would make the page jump
+  // while it loads.
+  @media (min-width: 1440px) and (max-width: 1699.98px)
+    .main:not(:has(> .page-toc)):not(.main--full):not(:has(> .content--columns))
+      padding-right: $portal-toc + 48px
+  @media (min-width: 1700px)
     .main:not(:has(> .page-toc)):not(.main--full)
       padding-right: $portal-toc + 48px
   @media (min-width: 1700px)
