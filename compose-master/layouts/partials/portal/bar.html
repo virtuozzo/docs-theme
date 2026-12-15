@@ -5,7 +5,7 @@
 */ -}}
 <div class="portal-bar" id="top" role="banner">
   <div class="portal-bar-inner">
-    <button type="button" class="sidebar-menu portal-menu-button" aria-label="{{ trim (partial "i18n-extended.html" (slice "docs-menu" "Docs Menu")) " \t\r\n" }}"></button>
+    <button type="button" class="sidebar-menu portal-menu-button" aria-label="{{ partial "i18n-extended.html" (slice "docs-menu" "Docs Menu") }}"></button>
     <a class="portal-bar-logo" href="{{ site.Home.Permalink }}">{{ partial "portal/logo.html" . }}</a>
     {{- partial "docsets/nav.html" (dict "page" . "class" "doc-sets--bar") }}
     <nav class="portal-links" aria-label="virtuozzo.com">

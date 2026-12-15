@@ -14,7 +14,7 @@
   schema.html: an ancestor not translated into the current language is skipped, the chain goes on
   through the default language.
 */ -}}
-{{- if and site.Params.breadcrumbs (ne (print site.Params.breadcrumbs) "false") (not .IsHome) -}}
+{{- if and (partialCached "option.html" "breadcrumbs" "breadcrumbs").on (not .IsHome) -}}
   {{- $crumbs := slice -}}
   {{- $setHref := "" -}}
   {{- $setTitle := "" -}}
@@ -64,7 +64,7 @@
   {{- end -}}
 
   {{- with $crumbs }}
-<nav class="breadcrumbs" aria-label="{{ trim (partial "i18n-extended.html" (slice "breadcrumbs" "Breadcrumbs")) " \t\r\n" }}" data-more="{{ trim (partial "i18n-extended.html" (slice "breadcrumbs-more" "Show the full path")) " \t\r\n" }}">
+<nav class="breadcrumbs" aria-label="{{ partial "i18n-extended.html" (slice "breadcrumbs" "Breadcrumbs") }}" data-more="{{ partial "i18n-extended.html" (slice "breadcrumbs-more" "Show the full path") }}">
   <ol>
     {{- range . }}
     <li><a href="{{ .url }}" title="{{ .name | plainify | htmlUnescape }}">{{ .name | safeHTML }}</a></li>

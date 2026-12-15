@@ -7,25 +7,21 @@
     params:
       portalLayout: true              # the layout alone
       portalLayout:                   # the layout with its options
-        product: Platform             # the name under the logo; by default taken from params.notice
+        product: Platform             # the name under the logo. Set it: the default is what is left of
+                                      # params.notice without "Documentation Portal for (Virtuozzo)",
+                                      # which only suits an English notice of that wording
         docs: true                    # the list of all documentations: true for the theme's list
                                       # (data/docs_list.yaml), or a list of {title, url}
 
-  print: a HUGO_PARAMS_… override arrives as a string.
+  The forms of an option and how to turn it off: option.html. Call with partialCached, keyed by language.
 */ -}}
-{{- $v := site.Params.portalLayout -}}
-{{- $on := false -}}
-{{- $opts := dict -}}
-{{- if reflect.IsMap $v -}}
-  {{- $on = ne (print (index $v "enabled")) "false" -}}
-  {{- $opts = $v -}}
-{{- else if $v -}}
-  {{- $on = ne (print $v) "false" -}}
-{{- end -}}
+{{- $o := partialCached "option.html" "portalLayout" "portalLayout" -}}
+{{- $on := $o.on -}}
+{{- $opts := $o.opts -}}
 {{- $product := "" -}}
 {{- $docs := slice -}}
 {{- if $on -}}
-  {{- $product = index $opts "product" | default (replaceRE `^(Admin )?Documentation Portal for (Virtuozzo )?` "" (print (site.Params.notice | default site.Title))) -}}
+  {{- $product = index $opts "product" | default (replaceRE `^(Admin )?Documentation Portal for (Virtuozzo )?` "" (plainify (print (site.Params.notice | default site.Title)))) -}}
   {{- $list := index $opts "docs" -}}
   {{- if reflect.IsSlice $list -}}
     {{- $docs = $list -}}

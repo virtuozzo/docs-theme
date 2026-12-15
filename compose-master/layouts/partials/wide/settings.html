@@ -1,0 +1,13 @@
+{{- /*
+  The wide layout setting (_wide.sass). Returns dict "on" (the layout is on) and "pageToc" (the
+  "On this page" column in this layout, page-toc.html; the portal layout has the column by itself).
+
+    params:
+      wideLayout: true          # the wide layout alone
+      wideLayout:               # the wide layout with its options
+        pageToc: true
+
+  The forms of an option and how to turn it off: option.html. Call with partialCached, keyed by language.
+*/ -}}
+{{- $o := partialCached "option.html" "wideLayout" "wideLayout" -}}
+{{- return (dict "on" $o.on "pageToc" (and $o.on (eq (print (index $o.opts "pagetoc")) "true"))) -}}

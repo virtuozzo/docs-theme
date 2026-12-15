@@ -22,19 +22,15 @@
   The section can be at any level. As the only section of a doc set (params.docSets) its two rows are
   that set's menu, and the set's tab leads to the newest release unless the set has a url.
 
-  Args: nil for the settings only, or the section's menu entry.
+  The forms of an option and how to turn it off: option.html.
+  Args: false for the settings only, or the section's menu entry.
   Returns dict: section ("" when the option is off), and for an entry: rows (the entries to show in its
   place, read by sidebar/menu-data.html), latest (the newest release's URL as in the menu, or "").
 */ -}}
-{{- $conf := site.Params.releaseNotes -}}
+{{- $o := partialCached "option.html" "releaseNotes" "releaseNotes" -}}
+{{- $opts := $o.opts -}}
 {{- $section := "" -}}
-{{- $opts := dict -}}
-{{- if reflect.IsMap $conf -}}
-  {{- $opts = $conf -}}
-  {{- with $conf.section }}{{ $section = print . }}{{ end -}}
-{{- else if $conf -}}
-  {{- $section = print $conf -}}
-{{- end -}}
+{{- if $o.on }}{{ $section = print (index $opts "section" | default $o.value) }}{{ end -}}
 {{- $rows := slice -}}
 {{- $latestURL := "" -}}
 {{- if and $section . -}}
@@ -43,19 +39,15 @@
   {{- $latest := partial "sidebar/release-latest.html" $releases -}}
   {{- if not $latest }}{{ range first 1 $releases }}{{ $latest = . }}{{ end }}{{ end -}}
   {{- with $latest -}}
-    {{- $latestURL = .URL -}}
-    {{- with .ConfiguredURL }}{{ $latestURL = . }}{{ end -}}
-    {{- with .MenuConfig }}{{ with .URL }}{{ $latestURL = . }}{{ end }}{{ end -}}
+    {{- $latestURL = partial "sidebar/entry-url.html" . -}}
     {{- $rows = $rows | append (dict "Identifier" .Identifier "Title" (.Title | default .Name) "URL" $latestURL "Weight" 1
-          "Params" (dict "img" ($opts.latestIcon | default "") "class" "release-latest")) -}}
+          "Params" (dict "img" ((index $opts "latesticon") | default "") "class" "release-latest")) -}}
   {{- end -}}
   {{- if or (gt (len $releases) 1) (not $latest) -}}
-    {{- $URL := .URL -}}
-    {{- with .ConfiguredURL }}{{ $URL = . }}{{ end -}}
-    {{- with .MenuConfig }}{{ with .URL }}{{ $URL = . }}{{ end }}{{ end -}}
-    {{- $title := $opts.title | default (trim (partial "i18n-extended.html" (slice "all-releases" "All releases")) " \t\r\n") -}}
+    {{- $URL := partial "sidebar/entry-url.html" . -}}
+    {{- $title := (index $opts "title") | default (partial "i18n-extended.html" (slice "all-releases" "All releases")) -}}
     {{- $rows = $rows | append (dict "Identifier" .Identifier "Title" $title "URL" $URL "Weight" 1 "Children" .Children
-          "Params" (dict "img" ($opts.allIcon | default "") "class" "release-all")) -}}
+          "Params" (dict "img" ((index $opts "allicon") | default "") "class" "release-all")) -}}
   {{- end -}}
 {{- end -}}
 {{- return (dict "section" $section "rows" $rows "latest" $latestURL) -}}

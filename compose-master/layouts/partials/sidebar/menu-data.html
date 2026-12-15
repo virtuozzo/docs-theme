@@ -39,9 +39,7 @@
     {{- $id := printf "%s%d" $.prefix $i -}}
     {{- $i = add $i 1 -}}
 
-    {{- $URL := .URL -}}
-    {{- with .ConfiguredURL }}{{ $URL = . }}{{ end -}}
-    {{- with .MenuConfig }}{{ with .URL }}{{ $URL = . }}{{ end }}{{ end -}}
+    {{- $URL := partial "sidebar/entry-url.html" . -}}
     {{- $title := .Title | default .Name -}}
 
     {{- $isRemote := false -}}

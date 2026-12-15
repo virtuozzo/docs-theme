@@ -61,9 +61,7 @@
   {{- $url := .url | default $releases.latest -}}
   {{- if not $url -}}
     {{- range first 1 ($roots | default $foreign) -}}
-      {{- $url = .URL -}}
-      {{- with .ConfiguredURL }}{{ $url = . }}{{ end -}}
-      {{- with .MenuConfig }}{{ with .URL }}{{ $url = . }}{{ end }}{{ end -}}
+      {{- $url = partial "sidebar/entry-url.html" . -}}
     {{- end -}}
   {{- end -}}
   {{- $href := "" -}}
@@ -85,10 +83,7 @@
   {{- if $releases -}}
     {{- $hoisted = (index $roots 0).Identifier -}}
     {{- range $roots -}}
-      {{- $u := .URL -}}
-      {{- with .ConfiguredURL }}{{ $u = . }}{{ end -}}
-      {{- with .MenuConfig }}{{ with .URL }}{{ $u = . }}{{ end }}{{ end -}}
-      {{- with $u }}{{ $crumb = cond (strings.HasPrefix . "http") . (strings.TrimPrefix "/" . | absLangURL) }}{{ end -}}
+      {{- with partial "sidebar/entry-url.html" . }}{{ $crumb = cond (strings.HasPrefix . "http") . (strings.TrimPrefix "/" . | absLangURL) }}{{ end -}}
     {{- end -}}
   {{- else if and (eq (len $roots) 1) (ne (print .hoist) "false") -}}
     {{- $entries = (index $roots 0).Children -}}

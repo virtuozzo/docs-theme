@@ -9,6 +9,9 @@
     "label"  the title on the left of the bar
     "items"  slice of dict: key, label, code (plain text, "" for no body), html (highlighted), class
 
+  The block is kept out of the search index (_default/index.json): placeholder values of every
+  operation would bury what a search is for.
+
   The first item is shown. Every item is also kept in a <template>, which assets/js/api-code.js
   swaps in; without JavaScript the block is an ordinary code block with the first item. The
   templates are not part of the page content, or the search index (theme, index.json) would hold
@@ -17,27 +20,28 @@
 */ -}}
 {{- $first := index .items 0 -}}
 {{- $many := gt (len .items) 1 -}}
-<div class="code-block api-code api-code-{{ .kind }}" data-api-code="{{ .kind }}">
+{{- /* (safeHTML: the template engine drops a comment written as one) */ -}}
+{{ "<!--noindex-->" | safeHTML }}<div class="code-block api-code api-code-{{ .kind }}" data-api-code="{{ .kind }}">
   <textarea class="code-block-source" hidden readonly aria-hidden="true">{{ $first.code }}</textarea>
   <div class="code-block-toolbar">
     {{- /* The full title for a pointer: api-code.js shortens a method and path that does not fit */}}
     <span class="code-block-label"{{ if eq .kind "samples" }} title="{{ .label }}"{{ end }}>{{ .label }}</span>
     {{- if and $many (eq .kind "samples") }}
-    <select class="api-code-select" aria-label="Language" hidden>
+    <select class="api-code-select" aria-label="{{ partial "i18n-extended.html" (slice "api-language" "Language") }}" hidden>
       {{- range .items }}
       <option value="{{ .key }}">{{ .label }}</option>
       {{- end }}
     </select>
     {{- else if eq .kind "responses" }}
-    <span class="api-code-tabs" role="tablist" aria-label="Response status" hidden>
+    <span class="api-code-tabs" role="tablist" aria-label="{{ partial "i18n-extended.html" (slice "api-response-status" "Response status") }}" hidden>
       {{- range $i, $item := .items }}
       <button type="button" role="tab" class="api-code-tab{{ with .class }} {{ . }}{{ end }}" data-key="{{ .key }}" aria-selected="{{ if $i }}false{{ else }}true{{ end }}"{{ if $i }} tabindex="-1"{{ end }}>{{ .label }}</button>
       {{- end }}
     </span>
     {{- end }}
-    <button type="button" class="code-copy-btn" aria-label="Copy code to clipboard">Copy</button>
+    {{ partial "code-copy.html" . }}
   </div>
-  <div class="api-code-panel"{{ if eq .kind "responses" }} role="tabpanel" aria-label="Example response"{{ end }}>{{ $first.html }}</div>
-</div>
+  <div class="api-code-panel"{{ if eq .kind "responses" }} role="tabpanel" aria-label="{{ partial "i18n-extended.html" (slice "api-example-response" "Example response") }}"{{ end }}>{{ $first.html }}</div>
+</div>{{ "<!--/noindex-->" | safeHTML }}
 {{- /* One entry per block, so that a rebuild of the page (hugo server) replaces it as a whole */ -}}
 {{- .page.Store.SetInMap "apiCode" .kind (cond $many .items slice) -}}

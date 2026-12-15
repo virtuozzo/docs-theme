@@ -92,16 +92,14 @@
             img.src = node.i.s;
             img.width = node.i.w;
             img.height = node.i.h;
-            img.alt = node.t;
+            img.alt = '';
+            img.loading = 'lazy';
             item.appendChild(img);
         }
 
         if (node.h) {
             var a = document.createElement('a');
             a.href = node.h;
-            if (node.t) {
-                a.title = node.t;
-            }
             if (node.x) {
                 a.target = '_blank';
             }
@@ -303,6 +301,29 @@
                         if (current) { current.focus(); }
                     }
                 });
+            });
+        });
+
+        // The groups of links in the portal layout's top bar (portal/bar.html) open under the pointer
+        // (_portal.sass); from the keyboard or by a tap, with their button, the same way as the lists above.
+        document.querySelectorAll('.portal-links-group').forEach(function (group) {
+            var button = group.querySelector('button');
+            if (!button) { return; }
+            group.classList.add('js');
+            function set(open) {
+                group.classList.toggle('open', open);
+                button.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+            set(false);
+            button.addEventListener('click', function () { set(!group.classList.contains('open')); });
+            group.addEventListener('focusout', function (event) {
+                if (!group.contains(event.relatedTarget)) { set(false); }
+            });
+            group.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && group.classList.contains('open')) {
+                    set(false);
+                    button.focus();
+                }
             });
         });
 

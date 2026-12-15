@@ -9,10 +9,10 @@
 @import "syntax"
 @import "tables"
 @import "pagination"
-@import "docsets"
-@import "breadcrumbs"
-{{ if or (partial "wide-layout.html" .).on (partial "portal/settings.html" .).on }}@import "wide"{{ end }}
-{{ if (partial "portal/settings.html" .).on }}@import "portal"{{ end }}
+{{ if site.Params.docSets }}@import "docsets"{{ end }}
+{{ if (partialCached "option.html" "breadcrumbs" "breadcrumbs").on }}@import "breadcrumbs"{{ end }}
+{{ if or (partialCached "wide/settings.html" . site.Language.Lang).on (partialCached "portal/settings.html" . site.Language.Lang).on }}@import "wide"{{ end }}
+{{ if (partialCached "portal/settings.html" . site.Language.Lang).on }}@import "portal"{{ end }}
 @import "component-youtube-lazy"
 
 html, body

@@ -219,7 +219,7 @@ function hasClasses(el) {
             }
             text = code.innerText.replace(/\n$/, '');
         }
-        const copiedLabel = 'Copied';
+        const copiedLabel = button.dataset.copied || 'Copied';
         const defaultLabel = button.dataset.defaultLabel || button.textContent;
 
         function showCopied() {
@@ -784,7 +784,7 @@ if (document.readyState === 'loading') {
     });
 })();
 
-// "On this page" (layouts/partials/page-toc.html, params.wideLayout.pageToc): the heading being read is
+// "On this page" (layouts/partials/page-toc.html: the wide layout with pageToc, or the portal layout): the heading being read is
 // highlighted while the page scrolls: the last one that has reached the top of the page, under the
 // header; at the very end of the page, the last one, which may never get that far up.
 (function initPageToc() {

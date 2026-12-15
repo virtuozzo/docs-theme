@@ -1,4 +1,4 @@
-{{- $portal := (partial "portal/settings.html" .) -}}
+{{- $portal := (partialCached "portal/settings.html" . site.Language.Lang) -}}
 <aside class="aside">
     <div class="menu-items-wrap sticky">
         <div class="aside-menu">
@@ -10,14 +10,7 @@
                 </aside>
             {{ else }}
                 <div class="search-box-side" id="search-box-side">
-                    {{ if and .Site.Params.versions (not $portal.on) }}
-                    <div class="versions">
-                        <span class="current">
-                            {{ .Site.Params.version }}
-                        </span>
-                        <div class="versions-list">{{ partial "versions-list.html" . }}</div>
-                    </div>
-                    {{ end }}
+                    {{ if not $portal.on }}{{ partial "versions.html" . }}{{ end }}
                     <div class="search-wrapper">
                         {{- /* Search runs in the current language: on its own search page (content/<lang>/search.md)
                                when the language has one, otherwise on the first language's search page, with a
@@ -79,9 +72,14 @@
                        was ~200 KB, most of every page and of the build time. */ -}}
                 {{- /* params.docSets: the menu of the page's doc set only (docsets/list.html) */ -}}
                 {{- $menu := dict -}}
+                {{- $depth := int (site.Params.sidebarDepth | default 3) -}}
                 {{- $setID := partial "docsets/current.html" . -}}
                 {{- if $setID -}}
                     {{- range where (partialCached "docsets/list.html" . site.Language.Lang) "id" $setID -}}
+                        {{- /* A set that shows the children of its only section at the top has one level
+                               less: the depth is counted from the section, or the page of a large set (an
+                               API reference) would hold its whole menu */ -}}
+                        {{- if and .hoisted (gt (len .entries) 0) (gt $depth 1) }}{{ $depth = sub $depth 1 }}{{ end -}}
                         {{- $menu = partialCached "sidebar/menu.html" (dict "set" .) site.Language.Lang .id -}}
                     {{- end -}}
                 {{- else -}}
@@ -103,7 +101,7 @@
                     {{- end -}}
                 {{- end }}
                 <div class="aside-menu-wrapp" data-menu="{{ $menu.json }}">
-                    {{ partial "sidebar/branch.html" (dict "menu" $menu "ids" $menu.ids "level" 1 "open" $open "current" $current "depth" (int (site.Params.sidebarDepth | default 3))) }}
+                    {{ partial "sidebar/branch.html" (dict "menu" $menu "ids" $menu.ids "level" 1 "open" $open "current" $current "depth" $depth) }}
                 </div>
                 {{- /* Menu scroll, set while the page is parsed so that the first frame already shows it (from
                        sidebar.js it came after the first paint, and the menu jumped). Moving between pages, the

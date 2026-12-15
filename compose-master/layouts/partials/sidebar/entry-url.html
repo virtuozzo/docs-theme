@@ -1,0 +1,8 @@
+{{- /*
+  The URL of a menu entry as its front matter gives it (menu.docs.url), "" when it has none.
+  Args: a menu entry, or the dict that stands for one (sidebar/release-notes.html).
+*/ -}}
+{{- $url := .URL -}}
+{{- with .ConfiguredURL }}{{ $url = . }}{{ end -}}
+{{- with .MenuConfig }}{{ with .URL }}{{ $url = . }}{{ end }}{{ end -}}
+{{- return ($url | default "") -}}

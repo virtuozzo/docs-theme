@@ -1,0 +1,6 @@
+{{- /* The stylesheet of the API reference pages (layout: api), in the head as the theme's own, so that
+       the page is not drawn without it; minified and named by its content. Other pages do not load it.
+       (Its url(../images/api/…) are the theme's static/images/api/.) */ -}}
+{{- if eq .Layout "api" }}
+<link rel="stylesheet" href="{{ (resources.Get "css/api-reference.css" | minify | fingerprint "sha256").Permalink }}">
+{{- end -}}

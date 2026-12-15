@@ -14,8 +14,8 @@
   {{- with site.Params.version }}{{ $body = printf "%sVersion: %s\n" $body . }}{{ end -}}
   {{- $body = printf "%s\nDescribe the problem or the missing information:\n" $body -}}
   {{- $query := querify "title" (printf "Documentation: %s" (.Title | plainify)) "body" $body -}}
-  {{- $text := $cfg.text | default (trim (partial "i18n-extended.html" (slice "feedbackText" "Found an error or something missing?")) " \n") -}}
-  {{- $link := $cfg.link | default (trim (partial "i18n-extended.html" (slice "feedbackLink" "Suggest an improvement")) " \n") }}
+  {{- $text := $cfg.text | default (partial "i18n-extended.html" (slice "feedbackText" "Found an error or something missing?")) -}}
+  {{- $link := $cfg.link | default (partial "i18n-extended.html" (slice "feedbackLink" "Suggest an improvement")) }}
 <div class="page-feedback">
   <p>{{ $text }} <a href="{{ $url }}{{ cond (in $url "?") "&" "?" }}{{ $query | safeURL }}" target="_blank" rel="nofollow noopener">{{ $link }}</a></p>
 </div>
