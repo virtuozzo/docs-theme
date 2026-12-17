@@ -13,11 +13,13 @@
     {{- $indexes = merge $indexes (dict $lang (printf "%s?v=%d" .Permalink $v)) -}}
   {{- end -}}{{- end -}}
 {{- end }}
-{{- /* params.docSets: results can be narrowed to one doc set (?set=<id>), and each shows its set */ -}}
+{{- /* params.docSets: results can be narrowed to one doc set (?set=<id>), and each shows its set.
+       "menu": the set's menu.json, which the sidebar shows while the results are narrowed to the set
+       (search.js, sidebar.js): the search page itself belongs to no set. */ -}}
 {{- $sets := slice -}}
 {{- range partialCached "docsets/list.html" . site.Language.Lang -}}
   {{- /* Not a set of another language: this language's index has no pages of it */ -}}
-  {{- if not .foreign }}{{ $sets = $sets | append (dict "id" .id "title" .title) }}{{ end -}}
+  {{- if not .foreign }}{{ $sets = $sets | append (dict "id" .id "title" .title "menu" (partialCached "sidebar/menu.html" (dict "set" .) site.Language.Lang .id).json) }}{{ end -}}
 {{- end }}
 <div id="search-results"
      {{- if gt (len $sets) 1 }}

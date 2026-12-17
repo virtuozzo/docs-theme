@@ -506,6 +506,20 @@ Docs.Search = (function (that) {
             }
         });
     }
+    // The tabs and the menu follow the set the results are narrowed to. With every set searched no
+    // tab is the current one: the page is of no set, and the first tab would claim it.
+    if (that.sets.length) {
+        var shownSet = that.setTitle(that.set) ? that.set : '';
+        $('.doc-sets a[data-doc-set]').each(function () {
+            var on = $(this).attr('data-doc-set') === shownSet;
+            $(this).attr('aria-current', on ? 'true' : null).parent().toggleClass('current', on);
+        });
+        $.each(that.sets, function (i, set) {
+            if (set.id === shownSet && set.menu && window.docsSidebar) {
+                window.docsSidebar.showMenu(set.menu);
+            }
+        });
+    }
     that.searchQuery = that.param("s").trim();
     if (that.searchQuery) {
         that.search.val(that.searchQuery).closest('form').addClass('active');

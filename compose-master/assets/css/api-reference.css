@@ -165,10 +165,12 @@
 .api-lang-icon[data-lang="curl"] { -webkit-mask-image: url("../images/api/lang-shell.svg"); mask-image: url("../images/api/lang-shell.svg"); }
 .api-lang-icon[data-lang="python"] { -webkit-mask-image: url("../images/api/lang-python.svg"); mask-image: url("../images/api/lang-python.svg"); }
 .api-lang-icon[data-lang="javascript"] { -webkit-mask-image: url("../images/api/lang-javascript.svg"); mask-image: url("../images/api/lang-javascript.svg"); }
+.api-lang-icon[data-lang="typescript"] { -webkit-mask-image: url("../images/api/lang-typescript.svg"); mask-image: url("../images/api/lang-typescript.svg"); }
 .api-lang-icon[data-lang="php"] { -webkit-mask-image: url("../images/api/lang-php.svg"); mask-image: url("../images/api/lang-php.svg"); }
 .api-lang-icon[data-lang="go"] { -webkit-mask-image: url("../images/api/lang-go.svg"); mask-image: url("../images/api/lang-go.svg"); }
 .api-lang-icon[data-lang="java"] { -webkit-mask-image: url("../images/api/lang-java.svg"); mask-image: url("../images/api/lang-java.svg"); }
 .api-lang-icon[data-lang="ruby"] { -webkit-mask-image: url("../images/api/lang-ruby.svg"); mask-image: url("../images/api/lang-ruby.svg"); }
+.api-lang-icon[data-lang="rust"] { -webkit-mask-image: url("../images/api/lang-rust.svg"); mask-image: url("../images/api/lang-rust.svg"); }
 /* (.content ul.…: over the padding and the bullets the theme gives a list of the page) */
 .content ul.api-lang-list {
   position: fixed;

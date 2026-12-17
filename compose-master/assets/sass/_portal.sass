@@ -57,12 +57,13 @@ body.portal-layout
   --portal-left: 96px
   --portal-right: 48px
   --portal-tabs-left: 72px
+  // (the narrower sidebar: at 1440px the text beside the 360px one and "On this page" was 712px wide)
   @media (max-width: 1599.98px)
+    --portal-side: #{$portal-side-narrow}
     --portal-left: 48px
     --portal-right: 32px
     --portal-tabs-left: 44px
   @media (max-width: 1279.98px)
-    --portal-side: #{$portal-side-narrow}
     --portal-left: 32px
     --portal-right: 24px
     --portal-tabs-left: 28px
@@ -370,7 +371,7 @@ body.portal-layout
     .current
       display: block
       position: relative
-      padding: 8px 32px 8px 12px
+      padding: 9px 32px 9px 12px
       border: 1px solid var(--border)
       border-radius: 8px
       background: var(--bg)
@@ -386,7 +387,7 @@ body.portal-layout
         content: ''
         display: block
         position: absolute
-        top: 12px
+        top: 13px
         right: 14px
         width: 0
         height: 0
@@ -398,7 +399,7 @@ body.portal-layout
       border-color: var(--accent)
       border-radius: 8px
       &:after
-        top: 16px !important
+        top: 17px !important
         transform: rotate(225deg) !important
 
   // Side by side while both names fit; a longer name moves the versions to a line of their own
@@ -473,34 +474,36 @@ body.portal-layout
   .search-box-side
     padding: 10px 24px 12px
     background: none
+    // The search field and the language button: the height and the corners of the lists above them
     input
-      height: 44px
+      height: 40px
       padding-right: 70px
+      border-radius: 8px
       color: var(--text)
       font-size: 14px
       &::placeholder
         color: var(--text-muted)
         font-size: 14px
     form .clear-search
-      height: 44px
+      height: 40px
     .search-key
       position: absolute
       top: 0
       right: 16px
-      height: 44px
+      height: 40px
       color: var(--text-muted)
       font-family: inherit
       font-size: 11px
       font-weight: 600
-      line-height: 44px
+      line-height: 40px
       pointer-events: none
     form.active .search-key, form:focus-within .search-key
       display: none
 
   .langs
     span
-      padding: 11px 12px
-      border-radius: 22px
+      padding: 9px 12px
+      border-radius: 8px
       background: var(--bg)
       &:hover
         border-color: var(--accent-light)

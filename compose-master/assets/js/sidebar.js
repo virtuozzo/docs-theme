@@ -134,6 +134,33 @@
         return ul;
     }
 
+    // Another menu in the place of the page's own: the search page, which belongs to no doc set,
+    // shows the menu of the set its results are narrowed to (search.js).
+    window.docsSidebar = {
+        showMenu: function (url) {
+            var wrap = document.querySelector('.aside-menu-wrapp');
+            if (!wrap || !url || wrap.getAttribute('data-menu') === url) {
+                return;
+            }
+            wrap.setAttribute('data-menu', url);
+            menuPromise = null;
+            loadMenu(wrap).then(function (tree) {
+                var ul = document.createElement('ul');
+                ul.className = 'menu-level-1';
+                tree.forEach(function (node, index) {
+                    ul.appendChild(renderItem(node, String(index), 1));
+                });
+                var old = wrap.querySelector(':scope > ul');
+                if (old) {
+                    wrap.replaceChild(ul, old);
+                } else {
+                    wrap.appendChild(ul);
+                }
+                wrap.scrollTop = 0;
+            }).catch(function () {});
+        }
+    };
+
     function levelOf(li) {
         var ul = li.parentElement;
         var match = ul && /(?:^|\s)menu-level-(\d+)(?:\s|$)/.exec(ul.className);

@@ -1,9 +1,11 @@
 {{- /*
   Breadcrumbs above the page title (params.breadcrumbs: true): the page's place in the docs menu, as
-  links to its ancestors. The page itself is not repeated: its title is the heading right below.
-  With doc sets (params.docSets) the path starts with the page's set. The page a set's tab leads to
-  shows the set too, although the link leads to the page itself: every page of a set then starts
-  with the same line.
+  links to its ancestors, ending with the page itself, which is text (aria-current="page").
+  With doc sets (params.docSets) the path starts with the page's set.
+  A name is a link only when it leads somewhere else: not to the page being read, and not to the
+  same page as the next name (a set's tab leads to its first section: "Guides / Getting Started /
+  Quick Start" has one link to that section, not two). A page that is the set's own page (the only
+  section of a set, or a section the set is named after) is not named twice.
 
   Always one line (_breadcrumbs.sass, index.js): a long name is cut with an ellipsis (the full name
   is in the link's title), and a path too long for the line keeps its first and last names and
@@ -63,11 +65,35 @@
     {{- $crumbs = $crumbs | append (index $ancestors (sub $n $i)) -}}
   {{- end -}}
 
+  {{- /* The page itself: by its menu name, which is the shorter one, else by its title */ -}}
+  {{- $self := .Title -}}
+  {{- if reflect.IsMap $m -}}
+    {{- $d := index $m "docs" -}}
+    {{- if reflect.IsMap $d }}{{ with index $d "title" }}{{ $self = . }}{{ end }}{{ end -}}
+  {{- end -}}
+  {{- $setIsPage := false -}}
+  {{- if and $setTitle (eq (len $crumbs) 1) -}}
+    {{- $own := "" -}}
+    {{- if reflect.IsMap $m }}{{ $d := index $m "docs" }}{{ if reflect.IsMap $d }}{{ $own = index $d "identifier" | default "" }}{{ end }}{{ end -}}
+    {{- if or (and $setSection (eq $own $setSection)) (and (eq (index $crumbs 0).url $.Permalink) (eq (lower (plainify $self)) (lower $setTitle))) }}{{ $setIsPage = true }}{{ end -}}
+  {{- end -}}
+  {{- /* (a page with no path, such as the search page, gets no line of its own name) */ -}}
+  {{- if and $self $crumbs (not $setIsPage) }}{{ $crumbs = $crumbs | append (dict "name" $self "url" $.Permalink) }}{{ end -}}
+
   {{- with $crumbs }}
+  {{- $last := sub (len .) 1 }}
 <nav class="breadcrumbs" aria-label="{{ partial "i18n-extended.html" (slice "breadcrumbs" "Breadcrumbs") }}" data-more="{{ partial "i18n-extended.html" (slice "breadcrumbs-more" "Show the full path") }}">
   <ol>
-    {{- range . }}
-    <li><a href="{{ .url }}" title="{{ .name | plainify | htmlUnescape }}">{{ .name | safeHTML }}</a></li>
+    {{- range $i, $c := . }}
+    {{- $next := "" }}{{ if lt $i $last }}{{ $next = (index $crumbs (add $i 1)).url }}{{ end }}
+    {{- $name := $c.name | plainify | htmlUnescape }}
+    {{- if eq $i $last }}
+    <li aria-current="page"><span title="{{ $name }}">{{ $c.name | safeHTML }}</span></li>
+    {{- else if or (eq $c.url $.Permalink) (eq $c.url $next) }}
+    <li><span title="{{ $name }}">{{ $c.name | safeHTML }}</span></li>
+    {{- else }}
+    <li><a href="{{ $c.url }}" title="{{ $name }}">{{ $c.name | safeHTML }}</a></li>
+    {{- end }}
     {{- end }}
   </ol>
 </nav>
