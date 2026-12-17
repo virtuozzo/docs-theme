@@ -1,78 +1,36 @@
-// TODO: change $ to vanilajs
-jQuery(document).ready(function ($) {
+// Runs fn when the document is parsed (the bundle is async, so it may already be).
+function onReady(fn) {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', fn);
+    } else {
+        fn();
+    }
+}
 
-    $(document).on('click', '.collapsible .hwrap', function () {
-        $(this).siblings('.bwrap').slideToggle();
+onReady(function () {
+    // Accordion and FAQ shortcodes: the heading opens and closes the body
+    document.addEventListener('click', function (event) {
+        var head = event.target.closest ? event.target.closest('.collapsible .hwrap') : null;
+        if (!head) return;
+        Array.prototype.forEach.call(head.parentNode.children, function (body) {
+            if (body === head || !body.classList.contains('bwrap')) return;
+            var closed = window.getComputedStyle(body).display === 'none';
+            body.style.display = closed ? 'block' : 'none';
+            if (closed && body.animate) {
+                body.animate([{opacity: 0}, {opacity: 1}], {duration: 200});
+            }
+        });
     });
 
     // Version and language switchers, menu, mobile panel: assets/js/sidebar.js
 
-    $('iframe[src*="youtube"]').wrap('<div class="youtube-responsive"></div>');
-
-    //the following hides the menu when a click is registered outside
-    $('.logo-part').on('click', 'button', function (e) {
-        if (($(e.target).parents('.menu').length === 0) && ($(e.target).hasClass('menu-mobile') == false) && ($(e.target).children('span').hasClass('pagination-switch') == false)) {
-            $('.menu-item--opened').removeClass('menu-item--opened');
-            $('.menu-mobile--opened').removeClass('menu-mobile--opened');
-            $(".menu > ul").removeClass('show-on-mobile');
-        }
+    document.querySelectorAll('iframe[src*="youtube"]').forEach(function (frame) {
+        var wrapper = document.createElement('div');
+        wrapper.className = 'youtube-responsive';
+        frame.parentNode.insertBefore(wrapper, frame);
+        wrapper.appendChild(frame);
     });
-
-    $(".menu > ul li").on('click', function () {
-        $(this).toggleClass('menu-item--opened')
-    });
-
-    $(".menu-mobile").on('click', function (e) {
-        $(this).toggleClass('.menu-mobile .menu-mobile .menu-mobile');
-        $(".menu > ul").toggleClass('show-on-mobile');
-        e.preventDefault();
-    });
-    /* end of header menu, desktop and mobile */
-
-    var $searchContainer = $('.header #search-outer');
-    var $serchInput = $('#search-outer input[type=text]');
-    var $searchButton = $('.header-search--button');
-    var $closeSearchButton = $('.search-box--close');
-    var placeholder = $serchInput.attr('data-placeholder');
-    var MaxMobileResolution = 900;
-
-    ////search box event
-    $searchButton.mousedown(function () {
-        $searchContainer.stop(true).fadeIn(600);
-        $serchInput.focus();
-        return false;
-    });
-
-    $serchInput.keydown(function () {
-        if ($(this).attr('value') === placeholder) {
-            $(this).attr('value', '');
-        }
-    });
-
-    $serchInput.keyup(function () {
-        if ($(this).attr('value') === '') {
-            $(this).attr('value', placeholder);
-        }
-    });
-
-    // close search btn event
-    $closeSearchButton.click(function () {
-        closeSearch();
-        return false;
-    });
-
-    //if user clicks away from the search close it
-    $serchInput.blur(function (e) {
-        closeSearch();
-    });
-
-    function closeSearch() {
-        if ($(window).width() >= MaxMobileResolution) {
-            $searchContainer.fadeOut('fast');
-        }
-    }
-
-})
+});
 
 
 function isObj(obj) {
@@ -219,7 +177,7 @@ function hasClasses(el) {
             }
             text = code.innerText.replace(/\n$/, '');
         }
-        const copiedLabel = 'Copied';
+        const copiedLabel = button.dataset.copied || 'Copied';
         const defaultLabel = button.dataset.defaultLabel || button.textContent;
 
         function showCopied() {
@@ -499,7 +457,7 @@ function loadActions() {
     });
 }
 
-$(document).ready(function () {
+onReady(function () {
     loadActions();
 
     let content = document.querySelectorAll('main.main')[0];
@@ -534,16 +492,21 @@ $(document).ready(function () {
     var enlargeLabel = modal.getAttribute("data-enlarge-label") || "Enlarge image";
     var popupTrigger = null;
     // Thumbnails are <span>s: make them buttons for keyboard and screen reader users
-    $('.imagePopup').each(function(){
-        var alt = $(this).find('img').attr('alt');
-        if (!this.hasAttribute('role')) this.setAttribute('role', 'button');
-        if (!this.hasAttribute('tabindex')) this.setAttribute('tabindex', '0');
-        if (!this.hasAttribute('aria-haspopup')) this.setAttribute('aria-haspopup', 'dialog');
-        if (!this.hasAttribute('aria-label')) this.setAttribute('aria-label', alt ? enlargeLabel + ': ' + alt : enlargeLabel);
+    var thumbs = document.querySelectorAll('.imagePopup');
+    function thumbAlt(el) {
+        var img = el.querySelector('img');
+        return (img && img.getAttribute('alt')) || '';
+    }
+    thumbs.forEach(function (el) {
+        var alt = thumbAlt(el);
+        if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+        if (!el.hasAttribute('aria-haspopup')) el.setAttribute('aria-haspopup', 'dialog');
+        if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', alt ? enlargeLabel + ': ' + alt : enlargeLabel);
     });
     function openImagePopup(el) {
-        modalImg.src = $(el).attr('data-image');
-        modalImg.alt = $(el).find('img').attr('alt') || '';
+        modalImg.src = el.getAttribute('data-image');
+        modalImg.alt = thumbAlt(el);
         popupTrigger = el;
         modal.style.display = "block";
         modalClose.focus();
@@ -556,25 +519,26 @@ $(document).ready(function () {
             popupTrigger = null;
         }
     }
-    $('.imagePopup').on('click', function(event){
-        openImagePopup(this);
-        return false;
-    });
-    $('.imagePopup').on('keydown', function(event){
-        if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+    thumbs.forEach(function (el) {
+        el.addEventListener('click', function (event) {
             event.preventDefault();
-            openImagePopup(this);
-        }
+            event.stopPropagation();
+            openImagePopup(el);
+        });
+        el.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+                event.preventDefault();
+                openImagePopup(el);
+            }
+        });
     });
-    $(modal).on('click', function(event){
-        if(event.target == this) {
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
             closeImagePopup();
         }
     });
-    $(modalClose).on('click', function(event){
-        closeImagePopup();
-    });
-    $(document).on('keydown', function(event){
+    modalClose.addEventListener('click', closeImagePopup);
+    document.addEventListener('keydown', function (event) {
         if (modal.style.display !== "block") return;
         if (event.key === 'Escape' || event.key === 'Esc') {
             closeImagePopup();
@@ -784,7 +748,7 @@ if (document.readyState === 'loading') {
     });
 })();
 
-// "On this page" (layouts/partials/page-toc.html, params.wideLayout.pageToc): the heading being read is
+// "On this page" (layouts/partials/page-toc.html: the wide layout with pageToc, or the portal layout): the heading being read is
 // highlighted while the page scrolls: the last one that has reached the top of the page, under the
 // header; at the very end of the page, the last one, which may never get that far up.
 (function initPageToc() {
@@ -837,3 +801,28 @@ if (document.readyState === 'loading') {
     window.addEventListener('resize', schedule);
     update();
 })();
+
+// Portal layout (sidebar.html): Ctrl+K, or Cmd+K on a Mac, puts the cursor in the search box. The
+// hint in the box names the key of the visitor's system.
+(function initSearchKey() {
+    var hint = document.querySelector('.search-key');
+    var input = document.getElementById('docs-search');
+    if (!hint || !input) {
+        return;
+    }
+    var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    if (mac) {
+        hint.textContent = '\u2318 K';
+    }
+    document.addEventListener('keydown', function (event) {
+        if ((event.key === 'k' || event.key === 'K') && (mac ? event.metaKey : event.ctrlKey) && !event.altKey && !event.shiftKey) {
+            // Phones and tablets: the search box is in the menu, which is closed
+            if (!input.offsetParent) {
+                return;
+            }
+            event.preventDefault();
+            input.focus();
+            input.select();
+        }
+    });
+}());

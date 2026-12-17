@@ -1,0 +1,3 @@
+{{- /* The logo of the portal layout: the site's own or the Virtuozzo one (logo.html) */ -}}
+{{- $own := ne (site.Params.logo | default "vz_logo.svg") "vz_logo.svg" -}}
+{{- partial "logo.html" (dict "class" (printf "portal-logo-img%s" (cond $own " portal-logo-img--custom" ""))) -}}

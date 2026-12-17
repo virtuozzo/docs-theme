@@ -1,0 +1,8 @@
+{{- /* The version list (params.versions): the current version, which opens the others (sidebar.js).
+       One markup for the header, the sidebar and the portal layout's sidebar. */ -}}
+{{- if site.Params.versions }}
+<div class="versions">
+    <span class="current">{{ site.Params.version }}</span>
+    <div class="versions-list">{{ partial "versions-list.html" . }}</div>
+</div>
+{{- end -}}

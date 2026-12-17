@@ -1,0 +1,13 @@
+{{- /*
+  The example request of an API operation page in several languages (written by
+  the site's generator): the api-sample shortcodes inside add themselves to this one.
+  Param: title, shown in the bar of the code block (the method and path).
+*/ -}}
+{{- $inner := .Inner -}}
+{{- $items := slice -}}
+{{- $got := .Scratch.Get "items" | default dict -}}
+{{- /* The order is the site's (params.apiReference.languages), not the page's */ -}}
+{{- range partialCached "api/languages.html" "languages" -}}
+  {{- with index $got .id }}{{ $items = $items | append . }}{{ end -}}
+{{- end -}}
+{{- with $items }}{{ partial "api/code-group.html" (dict "page" $.Page "kind" "samples" "label" ($.Get "title") "items" .) }}{{ end -}}

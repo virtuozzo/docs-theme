@@ -1,0 +1,36 @@
+{{- /*
+  The links to the site in the header: the three lists and the button. Returns a slice of
+  dict "title" "items" (slice of dict "title" "url") or dict "title" "url" "button".
+  Used by nav.html (the header) and portal/bar.html (the top bar of the portal layout).
+*/ -}}
+{{- $t := dict -}}
+{{- range slice
+  (slice "product" "Product") (slice "infrastructure" "Infrastructure System (V/IS)") (slice "storage" "V/Storage")
+  (slice "application-management" "Application Management (V/AM)") (slice "server" "V/Server") (slice "cloud" "V/Cloud")
+  (slice "support" "Support") (slice "product-support" "Product Support") (slice "support-plans" "Support Plans")
+  (slice "professional-services" "Professional Services")
+  (slice "partners" "Partners") (slice "iaas-providers" "IaaS Providers") (slice "paas-providers" "PaaS Providers")
+  (slice "technology-partners" "Technology Partners") (slice "distributors" "Distributors") (slice "resellers" "Resellers")
+  (slice "become-a-partner" "Become a Partner") (slice "get-in-touch" "Get in Touch") -}}
+  {{- $t = merge $t (dict (index . 0) (trim (partial "i18n-extended.html" .) " \t\r\n")) -}}
+{{- end -}}
+{{- $s := "https://www.virtuozzo.com/" -}}
+{{- return (slice
+  (dict "title" $t.product "items" (slice
+    (dict "title" $t.infrastructure "url" (print $s "infrastructure/"))
+    (dict "title" $t.storage "url" (print $s "high-performance-storage/"))
+    (dict "title" (index $t "application-management") "url" (print $s "application-management/"))
+    (dict "title" $t.server "url" (print $s "server/"))
+    (dict "title" $t.cloud "url" (print $s "cloud/"))))
+  (dict "title" $t.support "items" (slice
+    (dict "title" (index $t "product-support") "url" (print $s "all-supported-products/"))
+    (dict "title" (index $t "support-plans") "url" (print $s "support-plans/"))
+    (dict "title" (index $t "professional-services") "url" (print $s "professional-services/"))))
+  (dict "title" $t.partners "items" (slice
+    (dict "title" (index $t "iaas-providers") "url" (print $s "iaas-providers/"))
+    (dict "title" (index $t "paas-providers") "url" (print $s "paas-partners/"))
+    (dict "title" (index $t "technology-partners") "url" (print $s "technology-partnerships/"))
+    (dict "title" $t.distributors "url" (print $s "distributors/"))
+    (dict "title" $t.resellers "url" (print $s "resellers/"))
+    (dict "title" (index $t "become-a-partner") "url" (print $s "partners/"))))
+  (dict "title" (index $t "get-in-touch") "url" (print $s "company/contact/") "button" true)) -}}

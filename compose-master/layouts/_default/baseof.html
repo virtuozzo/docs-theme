@@ -5,7 +5,7 @@
 <head>
   {{- partial "head" . }}
 </head>
-<body class="line-numbers page-{{ .Kind }}{{ if gt (len (partialCached "docsets/list.html" . site.Language.Lang)) 1 }} has-doc-sets{{ end }}{{ if (partial "wide-layout.html" .).on }} wide-layout{{ end }}">
+<body class="line-numbers page-{{ .Kind }}{{ if gt (len (partialCached "docsets/list.html" . site.Language.Lang)) 1 }} has-doc-sets{{ end }}{{ if (partialCached "wide/settings.html" . site.Language.Lang).on }} wide-layout{{ end }}{{ if (partialCached "portal/settings.html" . site.Language.Lang).on }} portal-layout{{ end }}">
 {{- if and (in .Site.BaseURL "virtuozzo.com") (not site.IsServer) }}
 <!-- Google Tag Manager (noscript) -->
 <noscript>
@@ -45,9 +45,16 @@
 </li>
 {{ end }}
 <div class="page-wrapper">
+  {{- $portal := (partialCached "portal/settings.html" . site.Language.Lang).on }}
+  {{- /* Portal layout (params.portalLayout): a top bar beside the sidebar instead of the header, no banner */ -}}
+  {{- if $portal }}
+  {{ partial "portal/bar.html" . }}
+  {{- else }}
   <header class="header" id="top">{{- partial "nav" . }}</header>
+  {{- end }}
   <div class="main-content-wrapper">
     {{ $banner := .Params.bannerText | default .Site.Params.notice }}
+    {{- if $portal }}{{ $banner = "" }}{{ end }}
     {{ with $banner }}
     <div class="banner">
       <div class="jlc-container">
@@ -56,11 +63,12 @@
     </div>
     {{ end }}
     {{- /* Doc set switcher (params.docSets): stays under the header while the page scrolls */ -}}
-    {{- partial "docsets/nav.html" (dict "page" .) }}
+    {{- if not $portal }}{{ partial "docsets/nav.html" (dict "page" .) }}{{ end }}
     <div class="container">
 
     {{- partial "sidebar" . }}
-    <main class="main">
+    {{- /* pageToc: false in the front matter: the page takes the room of "On this page" too (_portal.sass) */}}
+    <main class="main{{ if and (isset .Params "pagetoc") (not .Params.pagetoc) }} main--full{{ end }}">
       {{- if eq .Section "docs" }}
       {{- partial "document" . }}
       {{- else }}
@@ -77,10 +85,10 @@
   {{- partial "scripts" . }}
 </div>
 {{- /* "Back to top" button, as on the blog and the Cloud Union site (assets/js/index.js, _components.sass) */}}
-<button type="button" id="to-top" aria-label="{{ trim (partial "i18n-extended.html" (slice "back-to-top" "Back to top")) " \n" }}" title="{{ trim (partial "i18n-extended.html" (slice "back-to-top" "Back to top")) " \n" }}"><i></i></button>
+<button type="button" id="to-top" aria-label="{{ partial "i18n-extended.html" (slice "back-to-top" "Back to top") }}" title="{{ partial "i18n-extended.html" (slice "back-to-top" "Back to top") }}"><i></i></button>
 {{- /* Image zoom (assets/js/index.js): JS makes .imagePopup keyboard-operable buttons, copies the thumbnail alt, Esc closes, focus returns */}}
-<div id="imgPopupModal" class="modal" role="dialog" aria-modal="true" aria-label="{{ trim (partial "i18n-extended.html" (slice "image-preview" "Image preview")) " \n" }}" data-enlarge-label="{{ trim (partial "i18n-extended.html" (slice "image-enlarge" "Enlarge image")) " \n" }}">
-  <button type="button" class="close" aria-label="{{ trim (partial "i18n-extended.html" (slice "close" "Close")) " \n" }}">&times;</button>
+<div id="imgPopupModal" class="modal" role="dialog" aria-modal="true" aria-label="{{ partial "i18n-extended.html" (slice "image-preview" "Image preview") }}" data-enlarge-label="{{ partial "i18n-extended.html" (slice "image-enlarge" "Enlarge image") }}">
+  <button type="button" class="close" aria-label="{{ partial "i18n-extended.html" (slice "close" "Close") }}">&times;</button>
   <img class="imgPopupInner" alt="">
 </div>
 </body>

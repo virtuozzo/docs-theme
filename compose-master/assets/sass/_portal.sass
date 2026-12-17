@@ -1,0 +1,771 @@
+// Portal layout (params.portalLayout, layouts/partials/portal/settings.html): a full-height sidebar
+// with the logo, the product name, the version list, the search and the menu (portal/brand.html,
+// sidebar.html); beside it a top bar with the doc set tabs and the links to the site
+// (portal/bar.html); no header and no banner. Every rule is under body.portal-layout, so the
+// standard layout is not touched, and wins over the rules of _base, _nav, _docsets and _wide.
+$portal-side: 360px
+$portal-side-narrow: 300px
+$portal-bar: 68px
+$portal-bar-phone: 56px
+$portal-tabs-phone: 44px
+// The page beside the sidebar: the bar and the content share it, centred on a wider screen
+$portal-max: 1560px
+$portal-text: 900px
+$portal-toc: 240px
+
+// "On this page" as a column on the right of the article
+// "On this page" beside the article (the mixin: _wide.sass)
+=portal-toc
+  +page-toc-column($portal-toc, 48px, calc(100vh - #{$portal-bar + 64px}), 0, $portal-bar + 32px)
+
+body.portal-layout, so the
+// standard layout is not touched, and wins over the rules of _base, _nav, _docsets and _wide.
+$portal-side: 360px
+$portal-side-narrow: 300px
+$portal-bar: 68px
+$portal-bar-phone: 56px
+$portal-tabs-phone: 44px
+// The page beside the sidebar: the bar and the content share it, centred on a wider screen
+$portal-max: 1560px
+$portal-text: 900px
+$portal-toc: 240px
+
+// "On this page" as a column on the right of the article
+=portal-toc
+  display: grid
+  grid-template-columns: minmax(0, 1fr) $portal-toc
+  column-gap: 48px
+  align-content: start
+  > *
+    grid-column: 1
+    min-width: 0
+  > .page-toc
+    display: block
+    position: sticky
+    top: $portal-bar + 32px
+    grid-column: 2
+    grid-row: 1 / span 3
+    align-self: start
+    max-height: calc(100vh - #{$portal-bar + 64px})
+    padding-top: 0
+    overflow-y: auto
+    scrollbar-width: thin
+
+body.portal-layout
+  --portal-side: #{$portal-side}
+  // Space on the left and right of the content, and where the first tab starts
+  --portal-left: 96px
+  --portal-right: 48px
+  --portal-tabs-left: 72px
+  // (the narrower sidebar: at 1440px the text beside the 360px one and "On this page" was 712px wide)
+  @media (max-width: 1599.98px)
+    --portal-side: #{$portal-side-narrow}
+    --portal-left: 48px
+    --portal-right: 32px
+    --portal-tabs-left: 44px
+  @media (max-width: 1279.98px)
+    --portal-left: 32px
+    --portal-right: 24px
+    --portal-tabs-left: 28px
+  @media (max-width: 1024px)
+    --portal-side: 0px
+    --portal-left: 20px
+    --portal-right: 20px
+    --portal-tabs-left: 20px
+
+  // (as tall as the page, not as the window: the top bar sticks for as long as its parent is in view)
+  .page-wrapper
+    padding-left: var(--portal-side)
+    height: auto
+    min-height: 100%
+
+  // No fixed header above the page. The search page fills the window, so the footer does not jump
+  // when the results arrive after the page; any other short page has the footer right under it.
+  .main-content-wrapper
+    padding-top: 0
+    &:has(#search-results)
+      min-height: calc(100vh - #{$portal-bar})
+    > .container
+      max-width: $portal-max
+      padding: 32px var(--portal-right) 40px var(--portal-left)
+
+  // (the whole line: #footer, the other item of the container, is 100% wide)
+  .main
+    flex: 1 1 100%
+    min-width: 0
+    max-width: 100%
+
+  // Running text keeps a readable line (as in the wide layout, which may be off)
+  .main > .content, &.page-home .main
+    > p, > ul, > ol, > dl, > blockquote, > h1, > h2, > h3, > h4, > h5, > h6
+      max-width: $portal-text
+
+  h1, h2, h3, h4, h5
+    scroll-margin-top: $portal-bar + 20px
+    @media (max-width: 1024px)
+      scroll-margin-top: $portal-bar-phone + $portal-tabs-phone + 16px
+
+  // The site footer: its styles come from the site (head.html) and size it by the window, which the
+  // sidebar takes a part of. Here it follows the room it has.
+  #static-footer
+    #static-footer-top, .static-footer-bottom-top, .static-footer-bottom-bottom
+      width: auto
+      max-width: 1190px
+      margin-right: auto
+      margin-left: auto
+      padding-right: var(--portal-right)
+      padding-left: var(--portal-right)
+    @media (min-width: 577px)
+      .static-footer-menu
+        flex: 1 1 180px
+        width: auto
+
+  // ...and takes the colours of the scheme in use, light or dark (the site's footer is always dark)
+  div#static-footer
+    background: var(--bg-alt)
+    border-top: 1px solid var(--border)
+    #static-footer-bottom
+      border-top-color: var(--border)
+    .static-footer-menu p
+      color: var(--text)
+    .static-footer-menu ul a, .static-footer-bottom-bottom p
+      color: var(--text-muted)
+    .static-footer-menu ul a:hover
+      color: var(--accent)
+    .static-footer-bottom-bottom a
+      color: var(--accent)
+    // The logo is white. The social icons are left as they are: dark tiles with their own colours.
+    .static-footer-bottom-top > img
+      filter: var(--footer-image-filter)
+
+  // ---- top bar -----------------------------------------------------------------------------------
+
+  // The focus from the keyboard is always shown, also where the theme removes the browser's outline
+  a, button, input, [tabindex], [role="button"]
+    &:focus-visible
+      outline: 2px solid var(--accent-light)
+      outline-offset: 2px
+  .search-wrapper form:focus-within
+    outline: 2px solid var(--accent-light)
+    outline-offset: 2px
+    input:focus-visible
+      outline: 0
+
+  // API pages (layout: api): where their sticky examples column stops
+  .api-page, &.has-doc-sets .api-page
+    --api-top: #{$portal-bar + 32px}
+
+  .portal-bar
+    position: sticky
+    z-index: 20
+    top: 0
+    flex: 0 0 auto
+    background: var(--bg)
+    border-bottom: 1px solid var(--border)
+
+  .portal-bar-inner
+    display: flex
+    align-items: center
+    gap: 24px
+    max-width: $portal-max
+    min-height: $portal-bar
+    margin: 0 auto
+    padding: 0 var(--portal-right) 0 var(--portal-tabs-left)
+
+  .portal-menu-button, .portal-bar-logo
+    display: none
+
+  // The doc set tabs (docsets/nav.html): part of the bar
+  .doc-sets.doc-sets--bar
+    position: static
+    flex: 0 1 auto
+    width: auto
+    min-width: 0
+    background: none
+    border: 0
+    pointer-events: auto
+    // 1px over the bar's line, which the current tab's line covers
+    margin-bottom: -1px
+    .jlc-container
+      position: static
+      max-width: none
+      padding: 0
+    .jlc-container > ul
+      gap: 32px
+      margin-left: 0
+      background: none
+      border-bottom: 0
+    a
+      height: $portal-bar + 1px
+      line-height: $portal-bar - 1px
+      padding: 0 4px
+      border-bottom: 2px solid transparent
+      color: var(--text-muted)
+      font-size: 16px
+      font-weight: 500
+      &:hover
+        color: var(--text)
+        border-bottom-color: var(--accent-light)
+    .current a
+      color: var(--accent)
+      border-bottom-color: var(--accent)
+
+  // The links to the site
+  .portal-links
+    flex: 0 0 auto
+    margin-left: auto
+    ul
+      margin: 0
+      padding: 0
+      list-style: none
+    li
+      margin: 0
+      padding: 0
+    > ul
+      display: flex
+      align-items: center
+      gap: 4px
+
+  .portal-links-group
+    position: relative
+    // Beside the narrow sidebar the tabs come first: the links to the site wait for more room
+    @media (max-width: 1139.98px)
+      display: none
+    > button
+      padding: 10px 14px
+      border-radius: 8px
+      background: none
+      color: var(--text)
+      font-family: inherit
+      font-size: 16px
+      font-weight: 300
+      line-height: 22px
+      cursor: default
+    &:hover > button, &.open > button, &:not(.js):focus-within > button
+      color: var(--brand)
+    > ul
+      position: absolute
+      z-index: 30
+      top: 100%
+      left: 50%
+      width: max-content
+      min-width: 220px
+      padding: 8px
+      border: 1px solid var(--border)
+      border-radius: 12px
+      background: var(--bg)
+      box-shadow: 0 12px 24px rgba(0, 0, 0, .12)
+      transform: translateX(-50%)
+      visibility: hidden
+      opacity: 0
+      transition: opacity .15s
+    // (.js: sidebar.js opens it with the button; without scripts the focus does)
+    &:hover > ul, &.open > ul, &:not(.js):focus-within > ul
+      visibility: visible
+      opacity: 1
+    a
+      display: block
+      padding: 8px 12px
+      border-radius: 8px
+      color: var(--text)
+      font-size: 15px
+      font-weight: 300
+      text-decoration: none
+      &:hover
+        background: var(--bg-soft)
+        color: var(--text-strong)
+
+  .portal-links-button a
+    display: block
+    height: 40px
+    margin-left: 12px
+    padding: 0 20px
+    border: 1px solid var(--brand)
+    border-radius: 5px
+    color: var(--brand)
+    font-size: 15px
+    font-weight: 600
+    line-height: 38px
+    text-decoration: none
+    text-transform: uppercase
+    white-space: nowrap
+    transition: .2s
+    &:hover
+      background: var(--brand)
+      color: #fff
+
+  // ---- sidebar -----------------------------------------------------------------------------------
+
+  .aside-menu
+    border: 0
+    border-radius: 0
+    background: none
+
+  // The logo, the theme switch, the product name and the version list
+  .portal-brand
+    padding: 20px 24px 6px
+
+  .portal-brand-row
+    display: flex
+    align-items: center
+    gap: 12px
+    min-height: 40px
+
+  .portal-logo
+    display: block
+    flex: 0 1 auto
+    min-width: 0
+
+  .portal-logo-img
+    display: block
+    width: auto
+    height: 28px
+    max-width: 100%
+    margin: 0
+    filter: var(--logo-filter)
+    // A logo with the product name in it is wide: it takes the row
+    &--custom
+      height: auto
+      max-height: 44px
+
+  .theme-toggle
+    width: 40px
+    height: 40px
+    margin-left: auto
+    border: 0
+    background: var(--bg-soft)
+
+  .hide-sidebar-menu
+    display: none
+    position: relative
+    top: auto
+    right: auto
+    flex: 0 0 40px
+    width: 40px
+    height: 40px
+    &:before, &:after
+      top: 10px
+      right: 19px
+
+  .portal-product-row
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 8px
+    margin-top: 14px
+
+  .portal-product
+    color: var(--text)
+    font-size: 15px
+    font-weight: 600
+
+  // The product name opens the list of all documentations; the version list beside it
+  // (sidebar.js toggles .active on both)
+  .portal-docs, .versions
+    position: relative
+    display: block
+    width: auto
+    margin: 0
+    font-size: 14px
+    font-weight: 600
+    .current
+      display: block
+      position: relative
+      padding: 9px 32px 9px 12px
+      border: 1px solid var(--border)
+      border-radius: 8px
+      background: var(--bg)
+      color: var(--text)
+      line-height: 20px
+      cursor: pointer
+      overflow: hidden
+      text-overflow: ellipsis
+      white-space: nowrap
+      &:hover
+        border-color: var(--accent-light)
+      &:after
+        content: ''
+        display: block
+        position: absolute
+        top: 13px
+        right: 14px
+        width: 0
+        height: 0
+        padding: 3px
+        border: solid var(--text-muted)
+        border-width: 0 1.5px 1.5px 0
+        transform: rotate(45deg)
+    &.active .current
+      border-color: var(--accent)
+      border-radius: 8px
+      &:after
+        top: 17px !important
+        transform: rotate(225deg) !important
+
+  // Side by side while both names fit; a longer name moves the versions to a line of their own
+  // (the row wraps), and only a name longer than the sidebar is cut with an ellipsis
+  .portal-docs
+    flex: 999 1 auto
+    min-width: 0
+    max-width: 100%
+
+  .versions
+    flex: 1 0 auto
+    min-width: 0
+    max-width: 100%
+
+  .portal-docs-list, .versions .versions-list
+    display: none
+    position: absolute
+    z-index: 5
+    top: calc(100% + 4px)
+    left: 0
+    width: max-content
+    min-width: 100%
+    max-width: 300px
+    max-height: 60vh
+    margin: 0
+    padding: 6px
+    border: 1px solid var(--border)
+    border-radius: 10px
+    background: var(--bg)
+    box-shadow: 0 12px 24px rgba(0, 0, 0, .12)
+    overflow-y: auto
+    p
+      margin: 0
+      padding: 6px 10px 4px
+      color: var(--text-muted)
+      font-size: 12px
+      font-weight: 600
+      letter-spacing: .04em
+      text-transform: uppercase
+    a
+      display: block
+      padding: 8px 10px
+      border-radius: 6px
+      color: var(--text)
+      font-size: 14px
+      font-weight: 400
+      line-height: 20px
+      text-decoration: none
+      &:hover
+        background: var(--bg-soft)
+      &[aria-current]
+        background: var(--bg-soft)
+        color: var(--accent)
+        font-weight: 600
+
+  .versions .versions-list
+    left: auto
+    right: 0
+
+  // One line per documentation: the list may be wider than the sidebar, never than the window
+  .portal-docs-list
+    max-width: calc(100vw - 48px)
+    a
+      overflow: hidden
+      text-overflow: ellipsis
+      white-space: nowrap
+
+  .portal-docs.active .portal-docs-list, .versions.active .versions-list
+    display: block
+
+  // The search and the language list
+  .search-box-side
+    padding: 10px 24px 12px
+    background: none
+    // The search field and the language button: the height and the corners of the lists above them
+    input
+      height: 40px
+      padding-right: 70px
+      border-radius: 8px
+      color: var(--text)
+      font-size: 14px
+      &::placeholder
+        color: var(--text-muted)
+        font-size: 14px
+    form .clear-search
+      height: 40px
+    .search-key
+      position: absolute
+      top: 0
+      right: 16px
+      height: 40px
+      color: var(--text-muted)
+      font-family: inherit
+      font-size: 11px
+      font-weight: 600
+      line-height: 40px
+      pointer-events: none
+    form.active .search-key, form:focus-within .search-key
+      display: none
+
+  .langs
+    span
+      padding: 9px 12px
+      border-radius: 8px
+      background: var(--bg)
+      &:hover
+        border-color: var(--accent-light)
+    .langs-list
+      top: calc(100% + 4px)
+      right: 0
+      padding: 6px
+      border: 1px solid var(--border)
+      border-radius: 10px
+      box-shadow: 0 12px 24px rgba(0, 0, 0, .12)
+      a
+        padding: 8px 10px
+        border-radius: 6px
+        font-size: 13px
+
+  // The menu: no boxes, an icon and a name per section, a line beside what is under it
+  .aside-menu .aside-menu-wrapp
+    padding: 0 12px 12px
+    scrollbar-width: thin
+
+    a:hover
+      color: var(--accent)
+
+    .current-page > .aside-menu-item a
+      color: var(--accent)
+      font-weight: 500
+
+    li.has-children > .aside-menu-item:after
+      right: 16px
+      top: 0
+      padding: 3px
+      border-color: var(--text-muted)
+      border-width: 0 1.5px 1.5px 0
+      transform: rotate(-45deg)
+    li.expanded.has-children > .aside-menu-item:after
+      top: -3px
+      border-color: var(--text-muted)
+      border-width: 0 1.5px 1.5px 0
+      transform: rotate(45deg)
+
+    .menu-level-1
+      background: none
+
+    .menu-level-1 > li
+      margin: 2px 0
+      > .aside-menu-item
+        position: relative
+        padding: 10px 36px 10px 48px
+        border-top: 0
+        border-radius: 8px
+        background: none
+        font-size: 15px
+        font-weight: 500
+        line-height: 22px
+        text-transform: none
+        &:hover
+          background: var(--bg-soft)
+      // No icon: the name starts at the edge
+      > .aside-menu-item:not(:has(img))
+        padding-left: 14px
+      &.expanded > .aside-menu-item, &.current-page > .aside-menu-item
+        background: var(--bg-soft)
+        a
+          color: var(--accent)
+      img
+        left: 13px
+
+    .menu-level-1 ul
+      margin: 2px 0 8px 24px
+      padding: 0
+      border-left: 1px solid var(--border)
+      background: none
+      li
+        padding: 0
+        border-left: 0
+        font-size: 14px
+        > .aside-menu-item
+          display: block
+          margin-left: -1px
+          padding: 7px 32px 7px 16px
+          border-left: 2px solid transparent
+          line-height: 20px
+        &.current-page > .aside-menu-item
+          border-left-color: var(--accent)
+      // Deeper levels step in by less
+      ul
+        margin: 0 0 4px 16px
+
+    ul.page-headings li.page-heading > .aside-menu-item > a:hover
+      color: var(--accent)
+
+  // Fixed entries under the menu (params.sidebarLinks)
+  .aside-menu .aside-menu-links
+    padding: 8px 12px
+    border-radius: 0
+    background: none
+    a
+      padding: 8px 32px 8px 14px
+      border-radius: 8px
+      font-size: 14px
+      font-weight: 400
+      &:hover
+        background: var(--bg-soft)
+        color: var(--accent)
+    .external a:after
+      right: 14px
+
+  // Beside the page: the sidebar is fixed, from the top of the window to its bottom, and the menu
+  // scrolls between the search and the entries under it
+  @media (min-width: 1025px)
+    .aside
+      position: fixed
+      z-index: 21
+      top: 0
+      bottom: 0
+      left: 0
+      flex: none
+      width: var(--portal-side)
+      max-width: none
+      margin: 0
+      padding: 0
+      border-right: 1px solid var(--border)
+      background: var(--bg-alt)
+      > .sticky
+        position: static
+        height: 100%
+    .aside-menu
+      display: flex
+      flex-direction: column
+      height: 100%
+      max-height: none
+      > *
+        flex: 0 0 auto
+      .aside-menu-wrapp
+        flex: 1 1 auto
+        min-height: 0
+        max-height: none
+
+  // "On this page" (page-toc.html): a column on the right from 1440px; from 1700px on a page whose
+  // layout has columns of its own (.page-toc--late). The same headings are under the page's item in
+  // the menu (params.sidebarHeadings): once is enough.
+  @media (min-width: 1440px)
+    .main:has(> .page-toc:not(.page-toc--late))
+      +portal-toc
+    &:has(.main > .page-toc:not(.page-toc--late)) .aside-menu .page-headings
+      display: none
+  // A page with no column (no headings, the home page, the search) leaves its room empty, so the
+  // content is as wide as on the other pages and does not jump between them. Not a page that turned
+  // the column off itself (pageToc: false in its front matter, .main--full): it wants the width.
+  // Nor, below 1700px, a page with columns of its own (.content--columns, set by its layout): its
+  // column comes late, at the end of <main>, and room kept until then would make the page jump
+  // while it loads.
+  @media (min-width: 1440px) and (max-width: 1699.98px)
+    .main:not(:has(> .page-toc)):not(.main--full):not(:has(> .content--columns))
+      padding-right: $portal-toc + 48px
+  @media (min-width: 1700px)
+    .main:not(:has(> .page-toc)):not(.main--full)
+      padding-right: $portal-toc + 48px
+  @media (min-width: 1700px)
+    .main:has(> .page-toc--late)
+      +portal-toc
+    &:has(.main > .page-toc--late) .aside-menu .page-headings
+      display: none
+
+  .page-toc
+    font-size: 14px
+    .page-toc-title
+      margin-bottom: 12px
+      color: var(--text)
+      font-size: 14px
+      font-weight: 600
+      letter-spacing: 0
+      text-transform: none
+    > ul
+      border-left-color: transparent
+
+  // Up to 1024px there is no sidebar beside the page: the bar has the menu button and the logo, the
+  // tabs go to a row of their own, and the sidebar opens over the page (sidebar.js)
+  @media (max-width: 1024px)
+    .portal-bar-inner
+      flex-wrap: wrap
+      gap: 0 12px
+      min-height: $portal-bar-phone
+
+    .portal-menu-button
+      display: block
+      flex: 0 0 40px
+      width: 40px
+      height: 40px
+      margin: 0 0 0 -8px
+      padding: 0
+      border-radius: 8px
+      background: var(--text)
+      -webkit-mask: no-repeat center/22px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E")
+      mask: no-repeat center/22px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E")
+
+    .portal-bar-logo
+      display: block
+      flex: 0 1 auto
+      min-width: 0
+      .portal-logo-img
+        height: 24px
+        &--custom
+          height: auto
+          max-height: 32px
+
+    .portal-links-group
+      display: none
+    .portal-links-button a
+      height: 36px
+      margin: 0
+      padding: 0 14px
+      font-size: 13px
+      line-height: 34px
+
+    .doc-sets.doc-sets--bar
+      order: 5
+      flex: 0 0 calc(100% + var(--portal-left) + var(--portal-right))
+      margin: 0 calc(-1 * var(--portal-right)) -1px calc(-1 * var(--portal-left))
+      padding: 0 var(--portal-right) 0 var(--portal-left)
+      border-top: 1px solid var(--border)
+      .jlc-container > ul
+        gap: 24px
+      a
+        height: $portal-tabs-phone + 1px
+        line-height: $portal-tabs-phone - 1px
+        font-size: 15px
+
+    .aside.aside-mob
+      padding: 0
+      background: rgba(20, 24, 40, .45)
+      .menu-items-wrap
+        position: static
+        display: block
+        width: 340px
+        max-width: 88vw
+        height: 100%
+        min-height: 0
+        background: var(--bg-alt)
+        box-shadow: 0 0 32px rgba(0, 0, 0, .25)
+      .aside-menu
+        display: flex
+        flex-direction: column
+        height: 100%
+        max-height: none
+        > *
+          flex: 0 0 auto
+        .aside-menu-wrapp
+          flex: 1 1 auto
+          min-height: 0
+          max-height: none
+      .hide-sidebar-menu
+        display: block
+
+    .search-box-side
+      padding-top: 10px
+      // No keyboard to speak of
+      .search-key
+        display: none
+      input
+        padding-right: 44px
+
+  @media (max-width: 479.98px)
+    .portal-links-button
+      display: none

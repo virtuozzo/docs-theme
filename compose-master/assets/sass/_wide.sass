@@ -1,4 +1,4 @@
-// Wide layout (params.wideLayout, layouts/partials/wide-layout.html): on a wide screen the page grows from 1280px to 1680px.
+// Wide layout (params.wideLayout, layouts/partials/wide/settings.html): on a wide screen the page grows from 1280px to 1680px.
 // The menu keeps its width, so the room goes to the page: to tables, code and multi-column layouts.
 // Running text keeps a readable line: about the width it has in the standard layout.
 $wide-max: 1680px
@@ -33,31 +33,40 @@ $wide-text: 900px
 
 // "On this page" (layouts/partials/page-toc.html, params.wideLayout.pageToc): a column on the right of the
 // article, on a screen wide enough to leave the article the width it has in the standard layout.
+// "On this page" as a column on the right of the article (page-toc.html): the article keeps the first
+// column, the list takes the second. $top: where the list sticks while the page scrolls, or false.
+=page-toc-column($width, $gap, $max-height, $padding-top, $top: false)
+  display: grid
+  grid-template-columns: minmax(0, 1fr) $width
+  column-gap: $gap
+  align-content: start
+  > *
+    grid-column: 1
+    min-width: 0
+  > .page-toc
+    display: block
+    @if $top
+      position: sticky
+      top: $top
+    grid-column: 2
+    grid-row: 1 / span 3
+    align-self: start
+    max-height: $max-height
+    padding-top: $padding-top
+    overflow-y: auto
+    scrollbar-width: thin
+
 $toc-width: 240px
 
 .page-toc
   display: none
 
 // From 1660px the article keeps its 900px of text beside the column
+// (the portal layout places the column itself, _portal.sass)
 @media (min-width: 1660px)
-  .wide-layout
+  .wide-layout:not(.portal-layout)
     .main:has(> .page-toc)
-      display: grid
-      grid-template-columns: minmax(0, 1fr) $toc-width
-      column-gap: 40px
-      align-content: start
-      > *
-        grid-column: 1
-        min-width: 0
-      > .page-toc
-        display: block
-        grid-column: 2
-        grid-row: 1 / span 3
-        align-self: start
-        max-height: calc(100vh - 180px)
-        overflow-y: auto
-        scrollbar-width: thin
-        padding-top: 15px
+      +page-toc-column($toc-width, 40px, calc(100vh - 180px), 15px)
 
     // The same headings are under the page's item in the sidebar (params.sidebarHeadings): once is enough
     &:has(.main > .page-toc) .aside-menu .page-headings

@@ -1,0 +1,53 @@
+{{- /*
+  Release notes in the sidebar (params.releaseNotes): the menu entry of the release notes section is
+  shown as two rows in its place, however many releases it holds:
+
+    <newest release>     the page of the newest release, one click from every page
+    All releases         the section's own page, with every release under it (the newest one too),
+                         in the hierarchy the section has in menu.docs (minor versions, archives)
+
+  With one release there is only the first row.
+
+    params:
+      releaseNotes: release-notes          # the identifier of the section's entry in menu.docs
+    or
+      releaseNotes:
+        section: release-notes
+        title: All releases                # the second row; by default the i18n key "all-releases"
+        latestIcon: lucide-sparkles.svg    # icons of the rows when they are at the top of the menu,
+        allIcon: lucide-history.svg        # as img of a menu entry (static/images/sidebar/)
+
+  The newest release is the first child of the section in menu order (the docs keep the newest first).
+  Where that is not so, mark the entry, at any depth: menu.docs.params.latest: true.
+  The section can be at any level. As the only section of a doc set (params.docSets) its two rows are
+  that set's menu, and the set's tab leads to the newest release unless the set has a url.
+
+  The forms of an option and how to turn it off: option.html.
+  Args: false for the settings only, or the section's menu entry.
+  Returns dict: section ("" when the option is off), and for an entry: rows (the entries to show in its
+  place, read by sidebar/menu-data.html), latest (the newest release's URL as in the menu, or "").
+*/ -}}
+{{- $o := partialCached "option.html" "releaseNotes" "releaseNotes" -}}
+{{- $opts := $o.opts -}}
+{{- $section := "" -}}
+{{- if $o.on }}{{ $section = print (index $opts "section" | default $o.value) }}{{ end -}}
+{{- $rows := slice -}}
+{{- $latestURL := "" -}}
+{{- if and $section . -}}
+  {{- $releases := slice -}}
+  {{- range .Children }}{{ if .Weight }}{{ $releases = $releases | append . }}{{ end }}{{ end -}}
+  {{- $latest := partial "sidebar/release-latest.html" $releases -}}
+  {{- if not $latest }}{{ range first 1 $releases }}{{ $latest = . }}{{ end }}{{ end -}}
+  {{- with $latest -}}
+    {{- $latestURL = partial "sidebar/entry-url.html" . -}}
+    {{- $rows = $rows | append (dict "Identifier" .Identifier "Title" (.Title | default .Name) "URL" $latestURL "Weight" 1
+          "Params" (dict "img" ((index $opts "latesticon") | default "") "class" "release-latest")) -}}
+  {{- end -}}
+  {{- if or (gt (len $releases) 1) (not $latest) -}}
+    {{- $URL := partial "sidebar/entry-url.html" . -}}
+    {{- $title := (index $opts "title") | default (partial "i18n-extended.html" (slice "all-releases" "All releases")) -}}
+    {{- $rows = $rows | append (dict "Identifier" .Identifier "Title" $title "URL" $URL "Weight" 1 "Children" .Children
+          "Params" (dict "img" ((index $opts "allicon") | default "") "class" "release-all")) -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "section" $section "rows" $rows "latest" $latestURL) -}}

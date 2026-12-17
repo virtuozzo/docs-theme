@@ -1,0 +1,14 @@
+{{- /*
+  The settings of the API reference pages (layout: api, see _default/api.html). Returns dict "tryIt".
+  The languages of the example requests are in api/languages.html.
+
+    params:
+      apiReference:
+        tryIt: true                       # false: no "Try it" button on the operation pages
+        languages: [curl, python, …]
+
+  The forms of an option: option.html (here only the settings matter: the pages opt in by their layout).
+*/ -}}
+{{- $o := partialCached "option.html" "apiReference" "apiReference" -}}
+{{- /* print: a missing key is not "false" */ -}}
+{{- return (dict "tryIt" (ne (print (index $o.opts "tryit")) "false")) -}}

@@ -1,34 +1,20 @@
-{{- $jqueryScriptPath := "js/jquery-3.5.1.min.js" }}
-{{- $jquery := resources.Get $jqueryScriptPath | resources.ExecuteAsTemplate $jqueryScriptPath . }}
-
-{{- $fuseScriptPath := "js/fuse.min.js" }}
-{{- $fuse := resources.Get $fuseScriptPath | resources.ExecuteAsTemplate $fuseScriptPath . }}
-
-{{- $markScriptPath := "js/jquery.mark.min.js" }}
-{{- $mark := resources.Get $markScriptPath | resources.ExecuteAsTemplate $markScriptPath . }}
-
-{{- $lunrPath := "js/lunr.js" }}
-{{- $lunr := resources.Get $lunrPath | resources.ExecuteAsTemplate $lunrPath . }}
-
-{{- $searchPath := "js/search.js" }}
-{{- $search := resources.Get $searchPath | resources.ExecuteAsTemplate $searchPath . }}
-
-{{- $youtubelazyPath := "js/component-youtube-lazy.js" }}
-{{- $youtubelazy := resources.Get $youtubelazyPath | resources.ExecuteAsTemplate $youtubelazyPath . }}
-
-{{- $mainScriptPath := "js/index.js" }}
-{{- $main := resources.Get $mainScriptPath | resources.ExecuteAsTemplate $mainScriptPath . }}
-
-{{- $versionSwitchPath := "js/version-switch.js" }}
-{{- $versionSwitch := resources.Get $versionSwitchPath }}
-
-{{- $sidebar := resources.Get "js/sidebar.js" }}
-
-{{- $bundle := slice $jquery $fuse $mark $lunr $search $youtubelazy $main $versionSwitch $sidebar | resources.Concat "js/bundle.js" | resources.Minify | resources.Fingerprint "sha512" }}
-
-<!--<script src="{{ $jquery.Permalink }}"></script>-->
-<script async src = '{{ $bundle.Permalink }}'></script>
-
-
-
-
+{{- /*
+  The scripts of every page in one bundle (no jQuery), and what only the search page needs
+  (jQuery, Fuse, mark.js, search.js) in a second one, loaded there. On the search page both are
+  deferred, so that they run in order; elsewhere the one bundle is async, as before.
+*/ -}}
+{{- $files := slice "js/index.js" "js/search-box.js" "js/component-youtube-lazy.js" -}}
+{{- $parts := slice -}}
+{{- range $files }}{{ $parts = $parts | append (resources.Get . | resources.ExecuteAsTemplate . $) }}{{ end -}}
+{{- $parts = $parts | append (resources.Get "js/version-switch.js") (resources.Get "js/sidebar.js") -}}
+{{- $bundle := $parts | resources.Concat "js/bundle.js" | resources.Minify | resources.Fingerprint "sha512" -}}
+{{- $isSearch := or (eq .Layout "search") (eq (path.Base (strings.TrimSuffix "/" (urls.Parse .RelPermalink).Path)) "search") -}}
+{{- if $isSearch }}
+{{- $sparts := slice -}}
+{{- range slice "js/jquery-3.5.1.min.js" "js/fuse.min.js" "js/jquery.mark.min.js" "js/search.js" }}{{ $sparts = $sparts | append (resources.Get . | resources.ExecuteAsTemplate . $) }}{{ end -}}
+{{- $search := $sparts | resources.Concat "js/search.js" | resources.Minify | resources.Fingerprint "sha512" }}
+<script defer src='{{ $bundle.Permalink }}'></script>
+<script defer src='{{ $search.Permalink }}'></script>
+{{- else }}
+<script async src='{{ $bundle.Permalink }}'></script>
+{{- end }}

@@ -1,0 +1,6 @@
+{{- /*
+  The example responses of an API operation page, one per documented status (written by
+  the site's generator): the api-response shortcodes inside add themselves to this one.
+*/ -}}
+{{- $inner := .Inner -}}
+{{- with .Scratch.Get "items" }}{{ partial "api/code-group.html" (dict "page" $.Page "kind" "responses" "label" (printf (partial "i18n-extended.html" (slice "api-response-title" "%s response")) (index . 0).key) "items" .) }}{{ end -}}

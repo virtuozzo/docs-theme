@@ -1,29 +1,3 @@
-$(function () {
-    $('.header-search--button').click(function () {
-        $('#search-outer').toggleClass('open')
-    });
-
-    $('.search-box--close').click(function () {
-        $('#search-outer').toggleClass('open')
-    });
-
-
-});
-
-$(document).on('click', '.clear-search', function (e) {
-    $('.search-box-side form').removeClass('active').find('[name="s"]').val('');
-    var results = $('#search-results');
-    results.html($('<p>').text(results.attr('data-enter-query') || 'Please enter search query...'));
-});
-$(document).on('keyup', '.search-box-side input', function (e) {
-    var form = $(this).closest('form');
-    if ($(this).val() !== '') {
-        form.addClass('active');
-    } else {
-        form.removeClass('active');
-    }
-});
-
 var Docs = window.Docs || {};
 
 Docs.Search = (function (that) {
@@ -529,6 +503,20 @@ Docs.Search = (function (that) {
             var form = $(this);
             if (!form.find('input[name="set"]').length) {
                 form.append($('<input type="hidden" name="set">').val(that.set));
+            }
+        });
+    }
+    // The tabs and the menu follow the set the results are narrowed to. With every set searched no
+    // tab is the current one: the page is of no set, and the first tab would claim it.
+    if (that.sets.length) {
+        var shownSet = that.setTitle(that.set) ? that.set : '';
+        $('.doc-sets a[data-doc-set]').each(function () {
+            var on = $(this).attr('data-doc-set') === shownSet;
+            $(this).attr('aria-current', on ? 'true' : null).parent().toggleClass('current', on);
+        });
+        $.each(that.sets, function (i, set) {
+            if (set.id === shownSet && set.menu && window.docsSidebar) {
+                window.docsSidebar.showMenu(set.menu);
             }
         });
     }

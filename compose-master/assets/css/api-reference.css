@@ -1,0 +1,480 @@
+/*
+  API reference pages (layouts/_default/api.html). Colours come from the theme's tokens
+  (--bg, --text, --border, …), so the light and dark schemes follow the theme.
+*/
+
+/* ---- method and status badges -------------------------------------------------------- */
+.api-method, .api-status {
+  display: inline-block;
+  font-family: ui-monospace, Menlo, Monaco, "Cascadia Mono", "Roboto Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  padding: 0 8px;
+  border-radius: 4px;
+  letter-spacing: .03em;
+  color: #fff;
+  white-space: nowrap;
+}
+.api-get    { background: #2e8b57; }
+.api-post   { background: #2f6fd0; }
+.api-put    { background: #8a63d2; }
+.api-patch  { background: #c2710c; }
+.api-delete { background: #c9363e; }
+.api-ok     { background: #2e8b57; }
+.api-fail   { background: transparent; color: var(--brand); border: 1px solid var(--brand); line-height: 18px; }
+
+/* Method and path under the title */
+.api-endpoint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 28px;
+  padding: 12px 16px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+/* A long path scrolls on its own line: the method and the "Try it" button stay in view */
+.content .api-endpoint code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  background: none;
+  color: var(--text);
+  padding: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* Operation lists on the service and group pages */
+.api-page td .api-method { margin-right: 8px; min-width: 52px; text-align: center; }
+
+/* ---- two columns ---------------------------------------------------------------------- */
+/* Where the sticky examples column stops: under the header, and under the doc sets row when the
+   site has one (theme, params.docSets). */
+/* (--api-top is set by the theme's styles, which know the heights: main.sass, _docsets.sass, _portal.sass) */
+.api-op { display: block; }
+.api-main, .api-aside { min-width: 0; }
+.api-aside { margin-top: 40px; }
+
+@media (min-width: 1280px) {
+  /* Room for the second column comes from the theme's wide layout (params.wideLayout), which
+     widens every page, so the width does not jump between an operation and the other pages. */
+  .api-op {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .82fr);
+    gap: 40px;
+    align-items: start;
+  }
+  /* The examples stay in view and never grow taller than the window. The column itself does not
+     scroll (that would clip the shadow of the code blocks and add a second scrollbar): the code
+     blocks shrink to fit, and only the code inside a shrunk block scrolls. */
+  .api-aside {
+    margin-top: 0;
+    position: sticky;
+    top: var(--api-top, 84px);
+    max-height: calc(100vh - var(--api-top, 84px) - 20px);
+    display: flex;
+    flex-direction: column;
+  }
+  .api-aside > * { flex: 0 0 auto; }
+  .api-aside > .code-block {
+    flex: 0 1 auto;
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+  }
+  /* The request keeps its size up to 45% of the column; the response takes what is left. */
+  .api-aside > .code-block:not(:last-child) { flex-shrink: 0; max-height: calc((100vh - var(--api-top, 84px) - 20px) * .45); }
+  .api-aside > .code-block > .code-block-toolbar { flex: 0 0 auto; }
+  .api-aside > .code-block > .highlight,
+  .api-aside > .code-block > .api-code-panel { flex: 1 1 auto; min-height: 0; }
+  .api-main > :first-child, .api-aside > :first-child { margin-top: 0; }
+}
+
+.content .api-aside h2 {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text-muted);
+  /* A small label, not a section heading of the text: without the theme's heading padding and
+     height, which made the space between the two example blocks twice the one meant here */
+  margin: 20px 0 6px;
+  padding: 0;
+  min-height: 0;
+  line-height: 20px;
+}
+.content .api-aside h2:first-child { margin-top: 0; }
+.api-aside p { font-size: 13px; color: var(--text-muted); margin: 0 0 8px; padding: 0; }
+.api-aside .code-block { margin: 0 0 8px; }
+/* ---- example blocks: language list and status tabs (layouts/partials/api/code-group.html) ---- */
+.api-code > .code-block-toolbar { justify-content: flex-start; gap: 8px; }
+.api-code > .code-block-toolbar > .code-copy-btn { margin-left: auto; flex: 0 0 auto; }
+/* The title is a method and a path: as written, not in capitals like a language name */
+.api-code .code-block-label { text-transform: none; letter-spacing: 0; min-width: 0; flex: 0 1 auto; }
+.api-code [hidden] { display: none !important; }
+.api-code-select {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  padding: 1px 22px 1px 8px;
+  color: var(--text);
+  /* The arrow of a list: the theme's form reset removes the browser's own */
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 7px center;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  cursor: pointer;
+}
+/* The list sits next to Copy: only the list takes the free space on its left */
+.api-code > .code-block-toolbar > .api-code-select:not([hidden]) + .code-copy-btn { margin-left: 0; }
+/* The list as a button with the language's icon (api-code.js builds it and hides the <select>) */
+.api-lang { flex: 0 0 auto; margin-left: auto; }
+.api-code > .code-block-toolbar > .api-lang + .api-code-select + .code-copy-btn { margin-left: 0; }
+.api-lang-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 24px 0 8px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text);
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12' fill='none' stroke='%23888' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 4.5 4 2l2.5 2.5M1.5 7.5 4 10l2.5-2.5'/%3E%3C/svg%3E") no-repeat right 8px center;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.api-lang-button:hover { border-color: var(--accent-light); }
+.api-lang-button[aria-expanded="true"], .api-lang-button:focus-visible { border-color: var(--accent); outline: 1px solid var(--accent); }
+.api-lang-icon {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: no-repeat center / contain;
+  mask: no-repeat center / contain;
+  opacity: .8;
+}
+.api-lang-icon[data-lang="curl"] { -webkit-mask-image: url("../images/api/lang-shell.svg"); mask-image: url("../images/api/lang-shell.svg"); }
+.api-lang-icon[data-lang="python"] { -webkit-mask-image: url("../images/api/lang-python.svg"); mask-image: url("../images/api/lang-python.svg"); }
+.api-lang-icon[data-lang="javascript"] { -webkit-mask-image: url("../images/api/lang-javascript.svg"); mask-image: url("../images/api/lang-javascript.svg"); }
+.api-lang-icon[data-lang="typescript"] { -webkit-mask-image: url("../images/api/lang-typescript.svg"); mask-image: url("../images/api/lang-typescript.svg"); }
+.api-lang-icon[data-lang="php"] { -webkit-mask-image: url("../images/api/lang-php.svg"); mask-image: url("../images/api/lang-php.svg"); }
+.api-lang-icon[data-lang="go"] { -webkit-mask-image: url("../images/api/lang-go.svg"); mask-image: url("../images/api/lang-go.svg"); }
+.api-lang-icon[data-lang="java"] { -webkit-mask-image: url("../images/api/lang-java.svg"); mask-image: url("../images/api/lang-java.svg"); }
+.api-lang-icon[data-lang="ruby"] { -webkit-mask-image: url("../images/api/lang-ruby.svg"); mask-image: url("../images/api/lang-ruby.svg"); }
+.api-lang-icon[data-lang="rust"] { -webkit-mask-image: url("../images/api/lang-rust.svg"); mask-image: url("../images/api/lang-rust.svg"); }
+/* (.content ul.…: over the padding and the bullets the theme gives a list of the page) */
+.content ul.api-lang-list {
+  position: fixed;
+  z-index: 40;
+  min-width: 190px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, .14);
+}
+.api-lang-list[hidden] { display: none; }
+.api-lang-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 32px 8px 10px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+  border-radius: 6px;
+  cursor: pointer;
+  outline: none;
+}
+.api-lang-list li .api-lang-icon { width: 16px; height: 16px; }
+.api-lang-list li:hover, .api-lang-list li:focus { background: var(--bg-soft); }
+.api-lang-list li { position: relative; }
+.api-lang-list li[aria-selected="true"] { color: var(--accent); background: var(--bg-soft); }
+.api-lang-list li[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  background: currentColor;
+  -webkit-mask: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  mask: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+/* The tabs keep to one line. Those that do not fit are scrolled to: the cut side fades out and
+   gets an arrow button (assets/js/api-code.js puts the list in .api-code-tabs-wrap and adds them). */
+.api-code-tabs-wrap {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  /* The tabs reach the bottom line of the bar */
+  align-self: stretch;
+  margin: -.35rem 0;
+}
+.api-code-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* A tab scrolled into view stops clear of the arrow */
+  scroll-padding-inline: 44px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, transparent var(--cut-start, 0px), #000 calc(var(--cut-start, 0px) * 2.4), #000 calc(100% - var(--cut-end, 0px) * 2.4), transparent calc(100% - var(--cut-end, 0px)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, transparent var(--cut-start, 0px), #000 calc(var(--cut-start, 0px) * 2.4), #000 calc(100% - var(--cut-end, 0px) * 2.4), transparent calc(100% - var(--cut-end, 0px)), transparent 100%);
+}
+.api-code-tabs.is-cut-start { --cut-start: 18px; }
+.api-code-tabs.is-cut-end { --cut-end: 18px; }
+.api-code-tabs::-webkit-scrollbar { display: none; }
+.api-code-scroll {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.api-code-scroll:hover { color: var(--accent); }
+.api-code-scroll-start { left: -4px; }
+.api-code-scroll-end { right: -4px; }
+.api-code-tab {
+  flex: 0 0 auto;
+  padding: 0 8px;
+  font-family: ui-monospace, Menlo, Monaco, "Cascadia Mono", "Roboto Mono", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  /* A straight underline, like the doc set tabs: the browser rounds a button's corners */
+  border-radius: 0;
+  cursor: pointer;
+}
+.api-code-tab:hover { color: var(--text); }
+.api-code-tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.api-code-tab:focus-visible, .api-code-select:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* The panel scrolls both ways, so the bar for long lines is at the bottom of what is seen, not at
+   the end of the code, out of view when the block is cut to the height of the column. */
+.api-code-panel { overflow: auto; }
+.api-code-panel > .highlight { overflow: visible; width: max-content; min-width: 100%; }
+.api-code-panel > .highlight pre { overflow: visible; }
+/* As the theme's code: the scrollbars show when the pointer is over the block or it has focus */
+@media (hover: hover) {
+  .api-code-panel { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .api-code:hover > .api-code-panel, .api-code:focus-within > .api-code-panel { scrollbar-color: var(--text-faint) transparent; }
+}
+.api-code-panel .api-code-empty { margin: 0; padding: 14px 16px; font-size: 13px; color: var(--text-muted); }
+
+/* ---- fields --------------------------------------------------------------------------- */
+.api-fields { margin: 8px 0 28px; border-top: 1px solid var(--border); }
+.api-field { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.api-field-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.content .api-field-head .api-name {
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.api-type { font-size: 13px; color: var(--text-muted); }
+.api-required { font-size: 12px; font-weight: 600; color: var(--brand); }
+/* The theme spaces paragraphs with padding. */
+.content .api-field > p { margin: 6px 0 0; padding: 0; font-size: 14.5px; line-height: 1.55; }
+.content .api-field > ul { margin: 6px 0 0; font-size: 14.5px; }
+
+.api-nested { margin-top: 10px; }
+.api-nested > summary {
+  display: inline-block;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  color: var(--accent);
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  user-select: none;
+}
+.api-nested > summary::-webkit-details-marker { display: none; }
+.api-nested > summary::before { content: "+ "; font-weight: 700; }
+.api-nested[open] > summary::before { content: "– "; }
+.api-nested[open] > summary { margin-bottom: 4px; }
+.api-nested > .api-field {
+  margin-left: 12px;
+  padding-left: 16px;
+  border-left: 2px solid var(--border);
+  border-bottom: 0;
+  padding-bottom: 6px;
+}
+
+/* ---- responses ------------------------------------------------------------------------ */
+.api-response { margin: 8px 0 24px; }
+.api-response > .api-status { float: left; margin: 3px 12px 0 0; }
+.api-response > p { margin: 0 0 12px; padding: 0; }
+.api-response > .api-fields { clear: both; }
+
+.api-errors { margin: 8px 0 16px; border-top: 1px solid var(--border); }
+.api-error { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14.5px; }
+.api-error .api-status { min-width: 28px; text-align: center; }
+
+/* ---- "Try it" (assets/js/api-try.js) --------------------------------------------------- */
+.api-try-open {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  padding: 6px 16px;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+html[data-theme="dark"] .api-try-open, html[data-theme="dark"] .api-try-send { color: #15181f; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .api-try-open, html:not([data-theme="light"]) .api-try-send { color: #15181f; }
+}
+.api-try-open:hover, .api-try-send:hover { filter: brightness(1.12); }
+
+dialog.api-try {
+  /* The theme resets margins, which would pin the dialog to the top left corner. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(1100px, 94vw);
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+  overflow: hidden;
+}
+dialog.api-try[open] { display: flex; flex-direction: column; }
+dialog.api-try::backdrop { background: rgba(10, 14, 24, .55); }
+
+.api-try-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--border);
+}
+.api-try-head code { background: none; color: var(--text); padding: 0; font-size: 15px; overflow-wrap: anywhere; }
+.api-try-close {
+  margin-left: auto;
+  font-size: 24px;
+  line-height: 1;
+  width: 32px;
+  height: 32px;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.api-try-close:hover { background: var(--bg-soft); }
+
+.api-try-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); min-height: 0; flex: 1 1 auto; }
+.api-try-form, .api-try-response { padding: 18px 20px 20px; overflow-y: auto; min-height: 0; }
+.api-try-response { background: var(--bg-alt); border-left: 1px solid var(--border); }
+@media (max-width: 800px) {
+  .api-try-body { display: block; overflow-y: auto; }
+  .api-try-form, .api-try-response { overflow: visible; }
+  .api-try-response { border-left: 0; border-top: 1px solid var(--border); }
+}
+
+.api-try h3 {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text-muted);
+  margin: 20px 0 8px;
+  padding: 0;
+}
+.api-try-form > h3:first-child { margin-top: 0; }
+.api-try-field { display: block; margin: 0 0 12px; }
+.api-try-label { display: flex; align-items: baseline; gap: 8px; font-size: 13.5px; margin-bottom: 4px; }
+.api-try-label code { background: none; padding: 0; color: var(--accent); font-weight: 700; font-size: 13.5px; }
+.api-try input[type="text"], .api-try input[type="url"], .api-try input[type="password"], .api-try select, .api-try textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font-family: ui-monospace, Menlo, Monaco, "Cascadia Mono", "Roboto Mono", monospace;
+  font-size: 13px;
+  line-height: 20px;
+  padding: 7px 10px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+.api-try textarea { resize: vertical; white-space: pre; }
+.api-try input:focus, .api-try select:focus, .api-try textarea:focus { outline: 2px solid var(--accent-light); outline-offset: 0; }
+.api-try-hint { display: block; font-size: 12.5px; color: var(--text-muted); margin: 4px 0 0; padding: 0; }
+.api-try-link { font: inherit; font-size: 12.5px; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.api-try-confirm { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; font-size: 13.5px; }
+/* The theme strips the native look of form controls. */
+.api-try-confirm input { -webkit-appearance: auto; appearance: auto; flex: 0 0 auto; width: 16px; height: 16px; margin: 3px 0 0; }
+.api-try select { -webkit-appearance: auto; appearance: auto; }
+.api-try-problem { margin: 14px 0 0; padding: 10px 12px; font-size: 13.5px; color: var(--brand); border: 1px solid var(--brand); border-radius: 6px; }
+.api-try-send {
+  display: block;
+  margin-top: 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 28px;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.api-try-send:disabled { opacity: .6; cursor: default; }
+
+.api-try-empty { font-size: 13.5px; color: var(--text-muted); margin: 0; padding: 0; }
+.api-try-status { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 12px; }
+.api-try-time { margin-left: auto; font-size: 12.5px; color: var(--text-muted); }
+.api-try-headers { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; margin: 0 0 12px; font-size: 12.5px; }
+.api-try-headers dt { color: var(--text-muted); }
+.api-try-headers dd { margin: 0; font-family: ui-monospace, Menlo, Monaco, monospace; overflow-wrap: anywhere; }
+.api-try-response pre {
+  margin: 0;
+  padding: 12px 14px;
+  font-family: ui-monospace, Menlo, Monaco, "Cascadia Mono", "Roboto Mono", monospace;
+  font-size: 12.5px;
+  line-height: 19px;
+  color: var(--text);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: auto;
+  white-space: pre;
+}
+

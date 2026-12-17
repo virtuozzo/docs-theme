@@ -1,0 +1,30 @@
+{{- /*
+  The top bar of the portal layout (portal/settings.html), beside the sidebar: the doc set tabs and
+  the links to the site. Up to 1024px there is no sidebar beside the page: the bar also has the
+  button that opens the menu (sidebar.js) and the logo.
+*/ -}}
+<div class="portal-bar" id="top" role="banner">
+  <div class="portal-bar-inner">
+    <button type="button" class="sidebar-menu portal-menu-button" aria-label="{{ partial "i18n-extended.html" (slice "docs-menu" "Docs Menu") }}"></button>
+    <a class="portal-bar-logo" href="{{ site.Home.Permalink }}">{{ partial "portal/logo.html" . }}</a>
+    {{- partial "docsets/nav.html" (dict "page" . "class" "doc-sets--bar") }}
+    <nav class="portal-links" aria-label="virtuozzo.com">
+      <ul>
+        {{- range partial "header-links.html" . }}
+        {{- if .button }}
+        <li class="portal-links-button"><a href="{{ .url }}">{{ .title }}</a></li>
+        {{- else }}
+        <li class="portal-links-group">
+          <button type="button" aria-haspopup="true">{{ .title }}</button>
+          <ul>
+            {{- range .items }}
+            <li><a href="{{ .url }}">{{ .title }}</a></li>
+            {{- end }}
+          </ul>
+        </li>
+        {{- end }}
+        {{- end }}
+      </ul>
+    </nav>
+  </div>
+</div>

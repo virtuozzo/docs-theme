@@ -1,0 +1,31 @@
+{{- /*
+  The top of the sidebar in the portal layout: the logo with the theme switch, then the product name,
+  which opens the list of all documentations (params.portalLayout.docs), and the version list.
+*/ -}}
+{{- $portal := partialCached "portal/settings.html" . site.Language.Lang -}}
+<div class="portal-brand">
+  <div class="portal-brand-row">
+    <a class="portal-logo" href="{{ site.Home.Permalink }}">{{ partial "portal/logo.html" . }}</a>
+    {{- partial "theme-toggle.html" . }}
+    <span class="hide-sidebar-menu" role="button" tabindex="0" aria-label="{{ partial "i18n-extended.html" (slice "close" "Close") }}"></span>
+  </div>
+  {{- if or $portal.product $portal.docs site.Params.versions }}
+  <div class="portal-product-row">
+    {{- if $portal.docs }}
+    <div class="portal-docs">
+      <span class="current">{{ $portal.product }}</span>
+      <div class="portal-docs-list">
+        <p>{{ partial "i18n-extended.html" (slice "all-documentation" "All documentation") }}</p>
+        {{- range $portal.docs }}
+        {{- $name := path.Base (strings.TrimSuffix "/" .url) }}
+        <a href="{{ .url }}"{{ if in site.BaseURL (print "/" $name "/") }} aria-current="true"{{ end }}>{{ .title }}</a>
+        {{- end }}
+      </div>
+    </div>
+    {{- else if $portal.product }}
+    <span class="portal-product">{{ $portal.product }}</span>
+    {{- end }}
+    {{- partial "versions.html" . }}
+  </div>
+  {{- end }}
+</div>

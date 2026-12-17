@@ -1,6 +1,8 @@
+{{- $portal := (partialCached "portal/settings.html" . site.Language.Lang) -}}
 <aside class="aside">
     <div class="menu-items-wrap sticky">
         <div class="aside-menu">
+            {{- if $portal.on }}{{ partial "portal/brand.html" . }}{{ end }}
             {{ if and (isset .Params "sidebar") (eq .Params.sidebar "toc") }}
                 <aside class="table-of-content">
                 <h2>Contents</h2>
@@ -8,14 +10,7 @@
                 </aside>
             {{ else }}
                 <div class="search-box-side" id="search-box-side">
-                    {{ if .Site.Params.versions }}
-                    <div class="versions">
-                        <span class="current">
-                            {{ .Site.Params.version }}
-                        </span>
-                        <div class="versions-list">{{ partial "versions-list.html" . }}</div>
-                    </div>
-                    {{ end }}
+                    {{ if not $portal.on }}{{ partial "versions.html" . }}{{ end }}
                     <div class="search-wrapper">
                         {{- /* Search runs in the current language: on its own search page (content/<lang>/search.md)
                                when the language has one, otherwise on the first language's search page, with a
@@ -38,6 +33,8 @@
                         <label for="docs-search" class="sr-only">{{ partial "i18n-extended.html" (slice "search" "Search") }}</label>
                         <button type="submit" aria-label="search"></button>
                         <input id="docs-search" type="text" name="s" placeholder="{{ partial "i18n-extended.html" (slice `search` `Search`) }}" required>
+                        {{- /* Portal layout: the key that puts the cursor here (index.js) */ -}}
+                        {{- if $portal.on }}<kbd class="search-key" aria-hidden="true">Ctrl K</kbd>{{ end }}
                         <span class="clear-search"></span>
                     </form>
                         {{ if .IsTranslated }}
@@ -65,19 +62,24 @@
                         </div>
                     {{ end }}
                     </div>
-                    <div class="hide-sidebar-menu"></div>
+                    {{ if not $portal.on }}<div class="hide-sidebar-menu"></div>{{ end }}
                 </div> 
                 {{- /* Phones: the header row of doc sets is under the open menu, so the menu has its own */ -}}
-                {{- partial "docsets/nav.html" (dict "page" . "class" "doc-sets--aside") }}
+                {{- if not $portal.on }}{{ partial "docsets/nav.html" (dict "page" . "class" "doc-sets--aside") }}{{ end }}
                 {{- /* The page holds the first levels of the menu (params.sidebarDepth, 3 by default) and the
                        branch of the current page; the whole tree is in menu.json (data-menu), from which
                        sidebar.js renders any deeper branch when it is opened. The full tree in every page
                        was ~200 KB, most of every page and of the build time. */ -}}
                 {{- /* params.docSets: the menu of the page's doc set only (docsets/list.html) */ -}}
                 {{- $menu := dict -}}
+                {{- $depth := int (site.Params.sidebarDepth | default 3) -}}
                 {{- $setID := partial "docsets/current.html" . -}}
                 {{- if $setID -}}
                     {{- range where (partialCached "docsets/list.html" . site.Language.Lang) "id" $setID -}}
+                        {{- /* A set that shows the children of its only section at the top has one level
+                               less: the depth is counted from the section, or the page of a large set (an
+                               API reference) would hold its whole menu */ -}}
+                        {{- if and .hoisted (gt (len .entries) 0) (gt $depth 1) }}{{ $depth = sub $depth 1 }}{{ end -}}
                         {{- $menu = partialCached "sidebar/menu.html" (dict "set" .) site.Language.Lang .id -}}
                     {{- end -}}
                 {{- else -}}
@@ -99,7 +101,7 @@
                     {{- end -}}
                 {{- end }}
                 <div class="aside-menu-wrapp" data-menu="{{ $menu.json }}">
-                    {{ partial "sidebar/branch.html" (dict "menu" $menu "ids" $menu.ids "level" 1 "open" $open "current" $current "depth" (int (site.Params.sidebarDepth | default 3))) }}
+                    {{ partial "sidebar/branch.html" (dict "menu" $menu "ids" $menu.ids "level" 1 "open" $open "current" $current "depth" $depth) }}
                 </div>
                 {{- /* Menu scroll, set while the page is parsed so that the first frame already shows it (from
                        sidebar.js it came after the first paint, and the menu jumped). Moving between pages, the
@@ -128,10 +130,13 @@
                     function refit() {
                         if (!queued) { queued = true; requestAnimationFrame(fit); }
                     }
-                    fit();
-                    window.addEventListener('scroll', refit, {passive: true});
-                    window.addEventListener('resize', refit);
-                    window.addEventListener('load', refit);
+                    // (only a site with doc sets reads it)
+                    if (document.body.classList.contains('has-doc-sets')) {
+                        fit();
+                        window.addEventListener('scroll', refit, {passive: true});
+                        window.addEventListener('resize', refit);
+                        window.addEventListener('load', refit);
+                    }
                     function place() {
                         var cur = w.querySelector('.current-page > .aside-menu-item');
                         if (saved !== null && cur) {

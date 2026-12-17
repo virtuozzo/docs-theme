@@ -1,0 +1,19 @@
+# The documentations listed under the product name in the portal layout
+# (params.portalLayout.docs: true, layouts/partials/portal/settings.html). Short names, without
+# "Virtuozzo": each takes one line of the list.
+- title: Infrastructure
+  url: https://www.virtuozzo.com/infrastructure-docs/
+- title: Server
+  url: https://www.virtuozzo.com/server-docs/
+- title: Cloud
+  url: https://www.virtuozzo.com/cloud-docs/
+- title: Cloud Management
+  url: https://www.virtuozzo.com/cloud-management-docs/
+- title: Cloud Management, Admin Guide
+  url: https://www.virtuozzo.com/cloud-management-admin-docs/
+- title: Application Management
+  url: https://www.virtuozzo.com/application-management-docs/
+- title: Application Management, Admin Guide
+  url: https://www.virtuozzo.com/application-management-admin-docs/
+- title: Cloud Scripting
+  url: https://www.virtuozzo.com/cloudscripting-docs/

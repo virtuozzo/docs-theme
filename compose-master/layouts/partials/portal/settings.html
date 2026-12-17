@@ -1,0 +1,32 @@
+{{- /*
+  The portal layout setting (_portal.sass): a full-height sidebar with the logo, the product name, the
+  version list, the search and the menu; a top bar beside it with the doc set tabs and the links to
+  the site; no banner. Returns dict "on", "product" (the name under the logo) and "docs" (the entries
+  of the list of all documentations, empty when it is off).
+
+    params:
+      portalLayout: true              # the layout alone
+      portalLayout:                   # the layout with its options
+        product: Platform             # the name under the logo. Set it: the default is what is left of
+                                      # params.notice without "Documentation Portal for (Virtuozzo)",
+                                      # which only suits an English notice of that wording
+        docs: true                    # the list of all documentations: true for the theme's list
+                                      # (data/docs_list.yaml), or a list of {title, url}
+
+  The forms of an option and how to turn it off: option.html. Call with partialCached, keyed by language.
+*/ -}}
+{{- $o := partialCached "option.html" "portalLayout" "portalLayout" -}}
+{{- $on := $o.on -}}
+{{- $opts := $o.opts -}}
+{{- $product := "" -}}
+{{- $docs := slice -}}
+{{- if $on -}}
+  {{- $product = index $opts "product" | default (replaceRE `^(Admin )?Documentation Portal for (Virtuozzo )?` "" (plainify (print (site.Params.notice | default site.Title)))) -}}
+  {{- $list := index $opts "docs" -}}
+  {{- if reflect.IsSlice $list -}}
+    {{- $docs = $list -}}
+  {{- else if eq (print $list) "true" -}}
+    {{- $docs = site.Data.docs_list | default slice -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "on" $on "product" $product "docs" $docs) -}}

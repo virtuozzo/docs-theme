@@ -1,0 +1,7 @@
+{{- /*
+  The site's logo (params.logo, a file of static/images/; the Virtuozzo one by default), which may
+  carry the product name. One markup for the header and the portal layout.
+  Args: dict "class" (the classes of the image).
+*/ -}}
+{{- $logo := site.Params.logo | default "vz_logo.svg" -}}
+<img class="{{ .class }} nolaz{{ with site.Params.logoClass }} {{ . }}{{ end }}" alt="{{ site.Params.pageSeoTitle | default "Virtuozzo" }}" width="{{ site.Params.logoWidth | default 180 }}" height="{{ site.Params.logoHeight | default 35 }}" src="{{ print "images/" $logo | absURL }}">
