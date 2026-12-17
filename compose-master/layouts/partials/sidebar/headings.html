@@ -1,6 +1,6 @@
 {{- /*
   The current page's headings under its item in the sidebar, with params.sidebarHeadings: true
-  (a page turns them off with sidebarHeadings: false in its front matter; a page with child pages in the
+  (a page turns them off with sidebarHeadings: false in its front matter; API pages have them off; a page with child pages in the
   menu shows those instead, see sidebar/branch.html). Headings h2 to
   h<params.sidebarHeadingsDepth> (3 by default); an h2 with h3 under it is a branch, closed at first and
   opened with its chevron like any other item (sidebar.js). params.sidebarHeadingsSkip lists heading
@@ -9,6 +9,9 @@
   Args: dict "level" (menu level of the list, for its menu-level-N class).
 */ -}}
 {{- $enabled := site.Params.sidebarHeadings -}}
+{{- /* An API operation page (layout: api) has the same few headings on every page (Request, Response):
+       under each operation of the menu they are noise. Its front matter can still ask for them. */ -}}
+{{- if eq page.Layout "api" }}{{ $enabled = false }}{{ end -}}
 {{- if isset page.Params "sidebarheadings" }}{{ $enabled = page.Params.sidebarheadings }}{{ end -}}
 {{- $items := "" -}}
 {{- if $enabled -}}
