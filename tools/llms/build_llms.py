@@ -493,14 +493,12 @@ def linked_orphans(menu, pages, in_menu, out, base):
 
 
 def other_versions(public, base):
-    """llms.txt of the other versions of these docs, from the version switcher of the built home page.
-    Only versions that have one: the default version (the site root) and those in params.indexedVersions,
-    which the deploy workflows pass to Hugo as HUGO_PARAMS_INDEXEDVERSIONS ("9.0,")."""
+    """llms.txt of the other versions of these docs, from the version switcher of the built home page
+    (params.versions: the supported versions; the deploy workflows export every one of them)."""
     try:
         doc = lxml.html.fromstring(open(os.path.join(public, 'index.html'), encoding='utf-8').read())
     except OSError:
         return []
-    indexed = {v.strip() for v in os.environ.get('HUGO_PARAMS_INDEXEDVERSIONS', '').split(',') if v.strip()}
     out, seen = [], set()
     for a in doc.xpath('//div[contains(concat(" ",normalize-space(@class)," ")," versions-list ")]//a[@href]'):
         label, href = a.text_content().strip(), a.get('href')
@@ -509,8 +507,7 @@ def other_versions(public, base):
             continue
         seen.add(href)
         is_root = not href.rstrip('/').endswith('/' + label)
-        if is_root or label in indexed:
-            out.append('- [Version %s%s](%sllms.txt)' % (label, ' (default)' if is_root else '', href))
+        out.append('- [Version %s%s](%sllms.txt)' % (label, ' (default)' if is_root else '', href))
     return out
 
 

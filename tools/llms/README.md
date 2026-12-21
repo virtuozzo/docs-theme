@@ -54,7 +54,7 @@ The quote under the title of the root `llms.txt` says what the docs site is abou
 
 ## Other versions
 
-The root `llms.txt` of a versioned site links to the `llms.txt` of its other versions (section "Other versions"). The list comes from the version switcher of the built home page; only versions that have an `llms.txt` are linked: the default version (the site root) and the versions in `params.indexedVersions`, which the deploy workflows pass to Hugo as `HUGO_PARAMS_INDEXEDVERSIONS`. Run `llms-export` in the same step where that variable is exported.
+The root `llms.txt` of a versioned site links to the `llms.txt` of its other versions (section "Other versions"), taken from the version switcher of the built home page (`params.versions`, the supported versions). The deploy workflow must export every one of them, indexed or not: an AI assistant needs the docs of the version a user runs.
 
 ## Locally
 
