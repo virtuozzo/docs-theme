@@ -96,6 +96,10 @@
 {{- end }}
 
 <link rel="canonical" href="{{ with .Params.canonical }}{{ . }}{{ else }}{{ .Permalink }}{{ end }}">
+{{- /* A password-protected page says so, and the markdown export (tools/llms) leaves it out of the files it writes */ -}}
+{{- if partial "private-page.html" . }}
+<meta name="private-page" content="true">
+{{- end }}
 {{- partial "opengraph" . }} 
 {{- $options := (dict "targetPath" "css/styles.css" "outputStyle" "compressed" "enableSourceMap" "true") -}}
 {{- /* Fingerprinted file name (as js/bundle.*.js): browsers cache CSS for a week, so a new hash makes them fetch the new styles right after a deploy */}}

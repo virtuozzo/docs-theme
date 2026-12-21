@@ -1,0 +1,86 @@
+name: Markdown copies and llms.txt
+description: >
+  Sets up the markdown export of a built docs site (build_llms.py in this folder) and, when
+  base-url is given, runs it: a markdown copy of every English page and llms.txt indexes are
+  written next to the pages. A failure is a warning, never a failed deploy.
+
+# In a deploy workflow, after the Hugo build and before the site is packed (themes is the theme submodule):
+#
+#   - uses: ./themes/tools/llms
+#     with:
+#       base-url: ${{ env.BASE_URL }}${{ env.REPO_NAME }}/
+#
+# A workflow that builds several versions in one step calls the action without base-url before
+# that step, and then runs `llms-export <base URL> [public folder]` after each Hugo build.
+
+inputs:
+  base-url:
+    description: Published URL of the build, with the docs path. Empty = set up only (the llms-export command).
+    default: ''
+  public:
+    description: Folder of the built site
+    default: public
+  hook:
+    description: Python file with prepare(content, doc, key) for markup that only this site has
+    default: ''
+  pandoc-version:
+    description: pandoc release to download (Linux, amd64)
+    default: '3.6.4'
+  pandoc-sha256:
+    description: SHA-256 of the pandoc archive; the download is refused on a mismatch. Change it together with pandoc-version.
+    default: '5def6e1ff535e397becce292ee97767a947306150b9fb1488003b67ac3417c5e'
+
+runs:
+  using: composite
+  steps:
+    # setup-python brings a Python with venv and pip; a runner's own Python may have no venv module.
+    - uses: actions/setup-python@v5
+      continue-on-error: true
+      with:
+        python-version: '3.12'
+
+    - name: Set up the markdown export
+      shell: bash
+      env:
+        PANDOC_VERSION: ${{ inputs.pandoc-version }}
+        PANDOC_SHA256: ${{ inputs.pandoc-sha256 }}
+        LLMS_HOOK: ${{ inputs.hook }}
+      run: |
+        # The script is copied out of the checkout: a build loop may switch to other branches.
+        tools="$RUNNER_TEMP/llms-export"
+        # Every command is chained with &&: "set -e" does not apply inside a function that an "if" tests.
+        setup() {
+          hook=""
+          mkdir -p "$tools/bin" &&
+          cp "$GITHUB_ACTION_PATH/build_llms.py" "$tools/" &&
+          if [ -n "$LLMS_HOOK" ]; then cp "$LLMS_HOOK" "$tools/hook.py" && hook="--hook $tools/hook.py"; fi &&
+          python3 -m venv "$tools/venv" &&
+          "$tools/venv/bin/pip" install --quiet "lxml==6.2.1" &&
+          curl -fsSL -o "$tools/pandoc.tar.gz" "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-linux-amd64.tar.gz" &&
+          echo "$PANDOC_SHA256  $tools/pandoc.tar.gz" | sha256sum -c --quiet - &&
+          tar -xzf "$tools/pandoc.tar.gz" -C "$tools" &&
+          "$tools/pandoc-${PANDOC_VERSION}/bin/pandoc" --version > /dev/null &&
+          {
+            echo '#!/usr/bin/env bash'
+            echo '# llms-export <base URL> [public folder]: markdown copies and llms.txt for one build'
+            echo "export PATH=\"$tools/pandoc-${PANDOC_VERSION}/bin:\$PATH\""
+            echo "\"$tools/venv/bin/python\" \"$tools/build_llms.py\" --public \"\${2:-public}\" --out \"\${2:-public}\" --base-url \"\$1\" --force --report \"$RUNNER_TEMP/llms-failures.txt\" $hook \\"
+            echo '  || echo "::warning::Markdown copies and llms.txt were not created for $1"'
+          } > "$tools/bin/llms-export" &&
+          chmod +x "$tools/bin/llms-export"
+        }
+        if setup; then
+          echo "$tools/bin" >> "$GITHUB_PATH"
+        else
+          # the docs are still deployed, only without the markdown copies
+          echo "::warning::The markdown export could not be set up"
+          mkdir -p "$tools/bin"
+          printf '#!/usr/bin/env bash\necho "Markdown export is not set up, skipping"\n' > "$tools/bin/llms-export"
+          chmod +x "$tools/bin/llms-export"
+          echo "$tools/bin" >> "$GITHUB_PATH"
+        fi
+
+    - name: Create the markdown copies and llms.txt
+      if: inputs.base-url != ''
+      shell: bash
+      run: llms-export "${{ inputs.base-url }}" "${{ inputs.public }}"
