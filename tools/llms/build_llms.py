@@ -268,6 +268,23 @@ def has_text(md):
     return bool(rest.strip())
 
 
+def without_empty_sections(lines):
+    """The index without "## " headings that have nothing under them (a site with no guides, for example)."""
+    out = []
+    for line in lines:
+        if line.startswith('## ') and out and any(l.startswith('## ') for l in out):
+            last = max(i for i, l in enumerate(out) if l.startswith('## '))
+            if not any(l.strip() for l in out[last + 1:]):
+                del out[last:]
+        out.append(line)
+    last = max((i for i, l in enumerate(out) if l.startswith('## ')), default=None)
+    if last is not None and not any(l.strip() for l in out[last + 1:]):
+        del out[last:]
+    while out and not out[-1].strip():
+        out.pop()
+    return out
+
+
 def without_empty(items, empty):
     """The menu without the entries of pages that have no text and no entries under them."""
     out = []
@@ -631,6 +648,7 @@ def main():
         root += ['- [%s](%s%s.md)' % (pages[k]['title'], base, k) for k in others]
     for heading, lines in links.items():   # links under a heading that no set has
         root += ['', '## ' + heading, ''] + lines
+    root = without_empty_sections(root)
     with open(os.path.join(a.out, 'llms.txt'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(root) + '\n')
     left = len(todo) - done
