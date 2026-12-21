@@ -492,6 +492,17 @@ def linked_orphans(menu, pages, in_menu, out, base):
     return extra
 
 
+def site_description(base):
+    """What the docs site is about (descriptions.json next to this script, keyed by the first path segment of base)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'descriptions.json')
+    try:
+        with open(path, encoding='utf-8') as f:
+            desc = json.load(f).get(urlsplit(base).path.strip('/').split('/')[0], '')
+    except (OSError, ValueError):
+        return ''
+    return desc.strip()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--public', required=True)
@@ -597,8 +608,9 @@ def main():
     extra = linked_orphans(menu, pages, in_menu, a.out, base)
     in_menu |= {k for v in extra.values() for k in v}
     root = ['# ' + name, '',
-            '> %s. Each guide below has its own index of pages. '
-            'Every page is also available as markdown: take the page URL without the trailing slash and add `.md`.' % name]
+            '> %s Each guide below has its own index of pages. '
+            'Every page is also available as markdown: take the page URL without the trailing slash and add `.md`.'
+            % (site_description(base) or name + '.')]
     guide_keys = {g['key'] for g in menu if g['key'] and g['children']}
     for set_title, set_key, items in sets:
         root += ['', '## ' + (set_title or 'Guides'), '']

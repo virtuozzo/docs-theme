@@ -1,0 +1,15 @@
+{
+  "_comment": "What each docs site is about, for the quote under the title of its root llms.txt. Key: the first path segment of the site URL.",
+  "infrastructure-docs": "Documentation for Virtuozzo Infrastructure System (formerly Virtuozzo Hybrid Infrastructure), a hyperconverged platform for service providers: deployment, administration, OpenStack-compatible compute, software-defined block, object (S3), file and backup storage, Kubernetes and GPU/AI workloads.",
+  "server-docs": "Documentation for Virtuozzo Server (formerly Virtuozzo Hybrid Server), a virtualization platform with system containers and virtual machines for hosting providers: installation, administration, storage and command-line reference.",
+  "cdn-docs": "Documentation for Virtuozzo OnApp CDN, a content delivery network that hosting providers build on their own servers and sell to customers.",
+  "onapp-cloud-docs": "Documentation for Virtuozzo OnApp, the cloud orchestration platform that hosting providers use to run and sell clouds: installation, upgrade, administration, storage and API.",
+  "cloud-platform-for-vmware-docs": "Documentation for Virtuozzo OnApp for VMware: self-service cloud, billing and orchestration on top of VMware vCenter and VMware Cloud Director.",
+  "cloud-docs": "Documentation for Virtuozzo Cloud, covering the IaaS, PaaS, DBaaS, S3 storage, Kubernetes and WordPress services that MSPs sell to their customers.",
+  "cloud-management-docs": "User documentation for Virtuozzo Cloud Management, the self-service portal for VMs, volumes, networks, load balancers and S3 storage.",
+  "cloud-management-admin-docs": "Administrator documentation for Virtuozzo Cloud Management: architecture, infrastructure and platform configuration, pricing, tariffs, billing and reselling.",
+  "application-management-docs": "User documentation for Virtuozzo Application Management (formerly Virtuozzo Application Platform and Jelastic PaaS): accounts, environments, deployment, scaling, supported stacks and the pay-per-use pricing model.",
+  "application-management-admin-docs": "Operations documentation for owners of a Virtuozzo Application Management (formerly Jelastic PaaS) platform: requirements, installation, configuration, admin panel, billing and maintenance.",
+  "cloudscripting-docs": "Documentation for Cloud Scripting, the JSON/YAML manifest format for automating application deployment and lifecycle on Virtuozzo Application Management (formerly Jelastic PaaS).",
+  "misc-docs": "Guides on collecting usage statistics (telemetry) from Virtuozzo OnApp and Virtuozzo Hybrid Server installations."
+}

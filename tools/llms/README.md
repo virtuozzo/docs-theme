@@ -48,6 +48,10 @@ llms-export "https://www.virtuozzo.com/my-docs/" some/folder
 
 Export only the versions that search engines may index (the default version on production): the copies of old versions would compete with the current ones.
 
+## Site description
+
+The quote under the title of the root `llms.txt` says what the docs site is about. It comes from `descriptions.json` in this folder, keyed by the first path segment of the site URL (`infrastructure-docs`, `cdn-docs`, ...). A new docs site gets a line there; without one the quote only repeats the site name.
+
 ## Locally
 
 Requires Python 3 with lxml, and pandoc.

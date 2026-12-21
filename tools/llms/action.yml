@@ -52,7 +52,7 @@ runs:
         setup() {
           hook=""
           mkdir -p "$tools/bin" &&
-          cp "$GITHUB_ACTION_PATH/build_llms.py" "$tools/" &&
+          cp "$GITHUB_ACTION_PATH/build_llms.py" "$GITHUB_ACTION_PATH/descriptions.json" "$tools/" &&
           if [ -n "$LLMS_HOOK" ]; then cp "$LLMS_HOOK" "$tools/hook.py" && hook="--hook $tools/hook.py"; fi &&
           python3 -m venv "$tools/venv" &&
           "$tools/venv/bin/pip" install --quiet "lxml==6.2.1" &&
