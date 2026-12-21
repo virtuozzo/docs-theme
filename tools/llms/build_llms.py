@@ -253,11 +253,30 @@ def content_block(doc):
 
 
 PRIVATE = 'private page'   # what convert() answers for a page the theme marks as password-protected
+EMPTY = 'no text'          # ... and for a page with nothing but its title (a menu entry the web server redirects elsewhere)
 
 
 def is_private(key):
     """A password-protected page by its URL: the web server asks for a password for /private-*."""
     return bool(key) and key.rsplit('/', 1)[-1].startswith('private-')
+
+
+def has_text(md):
+    """Anything besides the title and the Source/Documentation lines that convert() puts on top."""
+    rest = re.sub(r'^# .*$', '', md, count=1, flags=re.M)
+    rest = re.sub(r'^> (Source|Documentation|Documentation index): .*$', '', rest, flags=re.M)
+    return bool(rest.strip())
+
+
+def without_empty(items, empty):
+    """The menu without the entries of pages that have no text and no entries under them."""
+    out = []
+    for it in items:
+        children = without_empty(it['children'], empty)
+        if it['key'] in empty and not children:
+            continue
+        out.append(dict(it, children=children))
+    return out
 
 
 def without_private(items, private):
@@ -287,6 +306,8 @@ def convert(key):
         info = CFG['pages'].get(key) or {}
         title = info.get('title') or (doc.findtext('.//title') or key).split(' | ')[0]
         md = to_markdown(content, title, CFG['base'] + key + '/', CFG['build_base'] + key + '/')
+        if not has_text(md):
+            return key, EMPTY
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         with open(dst, 'w', encoding='utf-8') as f:
             f.write(md)
@@ -514,12 +535,14 @@ def main():
                   and os.path.exists(os.path.join(a.public, k, 'index.html'))
                   and (a.force or not os.path.exists(os.path.join(a.out, k + '.md'))))
     os.makedirs(a.out, exist_ok=True)
-    done, failed, stopped = 0, [], False
+    done, failed, stopped, empty = 0, [], False, set()
     with Pool(a.jobs, initializer=init_worker, initargs=(dict(CFG),)) as pool:
         for key, err in pool.imap_unordered(convert, todo, chunksize=4):
             done += 1
             if err == PRIVATE:
                 private.add(key)
+            elif err == EMPTY:
+                empty.add(key)
             elif err:
                 failed.append((key, err))
             if a.budget and time.time() - t0 > a.budget:
@@ -536,7 +559,12 @@ def main():
         pages.pop(k, None)
         if os.path.exists(os.path.join(a.out, k + '.md')):
             os.remove(os.path.join(a.out, k + '.md'))
-    sets = [(t, None if k in private else k, without_private(items, private)) for t, k, items in sets]
+    # a page without text gets no copy and no entry; an entry with pages under it stays, as plain text
+    for k in empty:
+        pages.pop(k, None)
+        if os.path.exists(os.path.join(a.out, k + '.md')):
+            os.remove(os.path.join(a.out, k + '.md'))
+    sets = [(t, None if k in private else k, without_empty(without_private(items, private), empty)) for t, k, items in sets]
     menu = [it for _, _, items in sets for it in items]
     # indexes list only pages that have a markdown copy: a failed or missing page stays out,
     # and its menu entry stays as plain text, so that no index links to a missing file
@@ -606,8 +634,8 @@ def main():
     with open(os.path.join(a.out, 'llms.txt'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(root) + '\n')
     left = len(todo) - done
-    print('version %s | pages known %d | converted now %d | failed %d | left %d%s | %.0fs'
-          % (version, len(pages), done - len(failed) - len(private & set(todo)), len(failed), left, ' (budget reached, re-run)' if stopped else '', time.time() - t0))
+    print('version %s | pages known %d | converted now %d | without text %d | failed %d | left %d%s | %.0fs'
+          % (version, len(pages), done - len(failed) - len(private & set(todo)) - len(empty), len(empty), len(failed), left, ' (budget reached, re-run)' if stopped else '', time.time() - t0))
     gha = os.environ.get('GITHUB_ACTIONS') == 'true'
     for key, err in failed[:10]:
         print(('::warning::Markdown copy not created for %s: %s' if gha else '  FAILED %s %s') % (key, err))
