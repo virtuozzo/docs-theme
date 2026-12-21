@@ -38,7 +38,7 @@ Re-run to continue: pages that already have a .md are skipped (use --force to re
 Requires: python3 with lxml, and pandoc.
 """
 import argparse, glob, importlib.util, json, os, re, subprocess, sys, time
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 from multiprocessing import Pool
 import lxml.html
 
@@ -646,6 +646,13 @@ def main():
         root += ['', '## Other pages', '']
         root += bullets(last_singles, pages, base)
         root += ['- [%s](%s%s.md)' % (pages[k]['title'], base, k) for k in others]
+    # back to the site: the sitemap of this build and the llms.txt of the main site
+    optional = []
+    if os.path.exists(os.path.join(a.public, 'sitemap.xml')):
+        optional.append('- [Sitemap](%ssitemap.xml): All pages of this documentation.' % base)
+    origin = '%s://%s/' % urlsplit(base)[:2]
+    optional.append('- [Virtuozzo website llms.txt](%sllms.txt): Products, solutions and other documentation.' % origin)
+    links.setdefault('Optional', []).extend(optional)
     for heading, lines in links.items():   # links under a heading that no set has
         root += ['', '## ' + heading, ''] + lines
     root = without_empty_sections(root)
