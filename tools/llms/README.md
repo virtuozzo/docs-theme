@@ -52,6 +52,10 @@ Export only the versions that search engines may index (the default version on p
 
 The quote under the title of the root `llms.txt` says what the docs site is about. It comes from `descriptions.json` in this folder, keyed by the first path segment of the site URL (`infrastructure-docs`, `cdn-docs`, ...). A new docs site gets a line there; without one the quote only repeats the site name.
 
+## Other versions
+
+The root `llms.txt` of a versioned site links to the `llms.txt` of its other versions (section "Other versions"). The list comes from the version switcher of the built home page; only versions that have an `llms.txt` are linked: the default version (the site root) and the versions in `params.indexedVersions`, which the deploy workflows pass to Hugo as `HUGO_PARAMS_INDEXEDVERSIONS`. Run `llms-export` in the same step where that variable is exported.
+
 ## Locally
 
 Requires Python 3 with lxml, and pandoc.

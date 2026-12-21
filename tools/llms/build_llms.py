@@ -492,6 +492,28 @@ def linked_orphans(menu, pages, in_menu, out, base):
     return extra
 
 
+def other_versions(public, base):
+    """llms.txt of the other versions of these docs, from the version switcher of the built home page.
+    Only versions that have one: the default version (the site root) and those in params.indexedVersions,
+    which the deploy workflows pass to Hugo as HUGO_PARAMS_INDEXEDVERSIONS ("9.0,")."""
+    try:
+        doc = lxml.html.fromstring(open(os.path.join(public, 'index.html'), encoding='utf-8').read())
+    except OSError:
+        return []
+    indexed = {v.strip() for v in os.environ.get('HUGO_PARAMS_INDEXEDVERSIONS', '').split(',') if v.strip()}
+    out, seen = [], set()
+    for a in doc.xpath('//div[contains(concat(" ",normalize-space(@class)," ")," versions-list ")]//a[@href]'):
+        label, href = a.text_content().strip(), a.get('href')
+        href = href if href.endswith('/') else href + '/'
+        if not label or href == base or href in seen:   # the switcher is on the page twice (desktop, mobile)
+            continue
+        seen.add(href)
+        is_root = not href.rstrip('/').endswith('/' + label)
+        if is_root or label in indexed:
+            out.append('- [Version %s%s](%sllms.txt)' % (label, ' (default)' if is_root else '', href))
+    return out
+
+
 def site_description(base):
     """What the docs site is about (descriptions.json next to this script, keyed by the first path segment of base)."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'descriptions.json')
@@ -659,6 +681,9 @@ def main():
         root += bullets(last_singles, pages, base)
         root += ['- [%s](%s%s.md)' % (pages[k]['title'], base, k) for k in others]
     # back to the site: the sitemap of this build and the llms.txt of the main site
+    versions = other_versions(a.public, base)
+    if versions:
+        links.setdefault('Other versions', []).extend(versions)
     optional = []
     if os.path.exists(os.path.join(a.public, 'sitemap.xml')):
         optional.append('- [Sitemap](%ssitemap.xml): All pages of this documentation.' % base)
