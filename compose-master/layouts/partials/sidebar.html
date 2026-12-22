@@ -9,22 +9,25 @@
                 {{ .TableOfContents }}
                 </aside>
             {{ else }}
+                {{- /* Portal layout: the search is a dialog (portal/search.html), opened from the top of the
+                       sidebar (portal/brand.html); here is only the language list of the open menu
+                       (beside the page it is in the bar) */ -}}
+                {{- if $portal.on }}
+                {{- if .IsTranslated }}
                 <div class="search-box-side" id="search-box-side">
-                    {{ if not $portal.on }}{{ partial "versions.html" . }}{{ end }}
+                    <div class="search-wrapper">{{- partial "langs.html" . }}</div>
+                </div>
+                {{- end }}
+                {{- else }}
+                <div class="search-box-side" id="search-box-side">
+                    {{ partial "versions.html" . }}
                     <div class="search-wrapper">
-                        {{- /* Search runs in the current language: on its own search page (content/<lang>/search.md)
-                               when the language has one, otherwise on the first language's search page, with a
-                               hidden lang field telling search.js which language's index.json to load. */ -}}
-                        {{- $searchPage := site.GetPage "/search" -}}
-                        {{- if not $searchPage -}}
-                            {{- range site.Sites -}}
-                                {{- if not $searchPage -}}{{- $searchPage = .GetPage "/search" -}}{{- end -}}
-                            {{- end -}}
+                        {{- /* Search runs in the current language: search-action.html */ -}}
+                        {{- $search := partial "search-action.html" . }}
+                        <form action="{{ $search.url }}" class="">
+                        {{- with $search.lang }}
+                        <input type="hidden" name="lang" value="{{ . }}">
                         {{- end }}
-                        <form action="{{ with $searchPage }}{{ .Permalink }}{{ else }}{{ "search/" | absLangURL }}{{ end }}" class="">
-                        {{- with $searchPage }}{{ if ne .Language.Lang site.Language.Lang }}
-                        <input type="hidden" name="lang" value="{{ site.Language.Lang }}">
-                        {{- end }}{{ end }}
                         {{- /* params.docSets: a search from a page of a doc set starts in that set (search.js);
                                from home and other pages of no set, in all sets */ -}}
                         {{- with partial "docsets/own.html" . }}
@@ -33,37 +36,13 @@
                         <label for="docs-search" class="sr-only">{{ partial "i18n-extended.html" (slice "search" "Search") }}</label>
                         <button type="submit" aria-label="search"></button>
                         <input id="docs-search" type="text" name="s" placeholder="{{ partial "i18n-extended.html" (slice `search` `Search`) }}" required>
-                        {{- /* Portal layout: the key that puts the cursor here (index.js) */ -}}
-                        {{- if $portal.on }}<kbd class="search-key" aria-hidden="true">Ctrl K</kbd>{{ end }}
                         <span class="clear-search"></span>
                     </form>
-                        {{ if .IsTranslated }}
-                        <div class="langs">
-                            <span class="current">
-                                {{ $parts := split .Site.Language.Lang "-" }}
-                                {{ if ge (len $parts) 2 }}
-                                    {{ index $parts 1 }}
-                                {{ else }}
-                                    {{ .Site.Language.Lang }}
-                                {{ end }}
-                            </span>
-                            <div class="langs-list">
-                                {{ range .Translations }}
-                                    <a href="{{ .RelPermalink }}">
-                                        {{ $parts := split .Language.Lang "-" }}
-                                        {{ if ge (len $parts) 2 }}
-                                            {{ index $parts 1 }} - {{ .Language.LanguageName }}
-                                        {{ else }}
-                                            {{ .Language.Lang }} - {{ .Language.LanguageName }}
-                                        {{ end }}
-                                    </a>
-                                {{ end }}
-                            </div>
-                        </div>
-                    {{ end }}
+                        {{- partial "langs.html" . }}
                     </div>
-                    {{ if not $portal.on }}<div class="hide-sidebar-menu"></div>{{ end }}
-                </div> 
+                    <div class="hide-sidebar-menu"></div>
+                </div>
+                {{- end }}
                 {{- /* Phones: the header row of doc sets is under the open menu, so the menu has its own */ -}}
                 {{- if not $portal.on }}{{ partial "docsets/nav.html" (dict "page" . "class" "doc-sets--aside") }}{{ end }}
                 {{- /* The page holds the first levels of the menu (params.sidebarDepth, 3 by default) and the

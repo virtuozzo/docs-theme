@@ -1,31 +1,59 @@
 {{- /*
-  The top of the sidebar in the portal layout: the logo with the theme switch, then the product name,
-  which opens the list of all documentations (params.portalLayout.docs), and the version list.
+  The top of the sidebar in the portal layout: the logo, then one row with the product and version
+  list and the search button (portal/search.html).
+  The list: the name of the product with its version, which opens the list of all documentations
+  (params.portalLayout.docs), with a field that filters it when it is long, and the versions of this
+  product (params.versions) under it. A product with no versions shows its name alone; a site with
+  no list of documentations and no versions, the name as text.
+  The theme switch and the button that closes the menu show below 900px only, where the sidebar
+  opens over the page: beside the page, the theme switch is in the top bar (portal/bar.html,
+  _portal.sass).
 */ -}}
 {{- $portal := partialCached "portal/settings.html" . site.Language.Lang -}}
+{{- $search := partial "search-action.html" . -}}
+{{- $version := "" -}}
+{{- if site.Params.versions }}{{ $version = print site.Params.version }}{{ end -}}
 <div class="portal-brand">
   <div class="portal-brand-row">
     <a class="portal-logo" href="{{ site.Home.Permalink }}">{{ partial "portal/logo.html" . }}</a>
     {{- partial "theme-toggle.html" . }}
     <span class="hide-sidebar-menu" role="button" tabindex="0" aria-label="{{ partial "i18n-extended.html" (slice "close" "Close") }}"></span>
   </div>
-  {{- if or $portal.product $portal.docs site.Params.versions }}
   <div class="portal-product-row">
-    {{- if $portal.docs }}
-    <div class="portal-docs">
-      <span class="current">{{ $portal.product }}</span>
-      <div class="portal-docs-list">
-        <p>{{ partial "i18n-extended.html" (slice "all-documentation" "All documentation") }}</p>
-        {{- range $portal.docs }}
-        {{- $name := path.Base (strings.TrimSuffix "/" .url) }}
-        <a href="{{ .url }}"{{ if in site.BaseURL (print "/" $name "/") }} aria-current="true"{{ end }}>{{ .title }}</a>
+    {{- if or $portal.docs $version }}
+    <div class="portal-switch">
+      <span class="current">{{ $portal.product }}{{ with $version }}{{ if $portal.product }} · {{ end }}<small>{{ . }}</small>{{ end }}</span>
+      <div class="portal-switch-list">
+        {{- with $portal.docs }}
+        {{- /* The product itself is in the list, first when the list does not name it */ -}}
+        {{- $listed := false -}}
+        {{- range . }}{{ if in site.BaseURL (print "/" (path.Base (strings.TrimSuffix "/" .url)) "/") }}{{ $listed = true }}{{ end }}{{ end -}}
+        {{- $count := add (len .) (cond $listed 0 1) -}}
+        {{- if gt $count 7 }}
+        {{- $filter := partial "i18n-extended.html" (slice "filter-products" "Filter products") }}
+        <input type="search" class="portal-switch-filter" placeholder="{{ $filter }}" aria-label="{{ $filter }}" autocomplete="off" spellcheck="false">
+        {{- end }}
+        <p>{{ partial "i18n-extended.html" (slice "product" "Product") }}</p>
+        <div class="portal-switch-products">
+          {{- if and (not $listed) $portal.product }}
+          <a href="{{ site.Home.Permalink }}" aria-current="true">{{ $portal.product }}</a>
+          {{- end }}
+          {{- range . }}
+          {{- $name := path.Base (strings.TrimSuffix "/" .url) }}
+          <a href="{{ .url }}"{{ if in site.BaseURL (print "/" $name "/") }} aria-current="true"{{ end }}>{{ .title }}</a>
+          {{- end }}
+        </div>
+        {{- end }}
+        {{- if $version }}
+        <p>{{ partial "i18n-extended.html" (slice "version" "Version") }}</p>
+        <div class="versions-list portal-switch-versions">{{ partial "versions-list.html" . }}</div>
         {{- end }}
       </div>
     </div>
-    {{- else if $portal.product }}
+    {{- else }}
     <span class="portal-product">{{ $portal.product }}</span>
     {{- end }}
-    {{- partial "versions.html" . }}
+    {{- /* (a link to the search page: what it is without scripts) */}}
+    <a class="portal-search-open" href="{{ $search.url }}" role="button" aria-label="{{ partial "i18n-extended.html" (slice "search" "Search") }}" aria-keyshortcuts="Control+K"></a>
   </div>
-  {{- end }}
 </div>

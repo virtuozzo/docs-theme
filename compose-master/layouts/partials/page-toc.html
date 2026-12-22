@@ -3,7 +3,7 @@
   read highlighted while the page scrolls (index.js). Two layouts have the room for it:
   - the wide layout, as its option: params.wideLayout.pageToc: true (wide/settings.html). Shown on a
     screen of 1660px and wider (_wide.sass); a page needs two headings to get it;
-  - the portal layout (params.portalLayout), always. Shown from 1440px (_portal.sass); one heading
+  - the portal layout (params.portalLayout), always. Shown from 1280px (_portal.sass); one heading
     is enough, and a page with no column keeps the column's room empty.
   Where it shows, it takes the place of the headings under the page's item in the sidebar
   (params.sidebarHeadings), which stay on narrower screens.
@@ -13,7 +13,7 @@
   params.sidebarHeadingsSkip.
   Off for a page with pageToc: false in its front matter, and for a layout that takes the right side
   itself: it sets {{ .Store.Set "pageTocMode" "off" }} in its "main" block, or "late" to keep the
-  column in the portal layout, where it then shows from 1700px (the layout marks its content with
+  column in the portal layout, where it then shows from 1440px (the layout marks its content with
   the class content--columns).
 */ -}}
 {{- /* Portal layout (portal/settings.html): the column is part of it, and one heading is enough */ -}}
@@ -23,7 +23,7 @@
 {{- if or (in (slice "search" "404") .Layout) (in (slice "search" "404") (path.Base (strings.TrimSuffix "/" (urls.Parse .RelPermalink).Path))) }}{{ $enabled = false }}{{ end -}}
 {{- if isset .Params "pagetoc" }}{{ $enabled = and $enabled .Params.pagetoc }}{{ end -}}
 {{- /* "late": a layout with columns of its own (an API page) has the room only in the portal layout,
-     and there from 1700px (_portal.sass) */ -}}
+     and there from 1440px (_portal.sass) */ -}}
 {{- $late := eq (.Store.Get "pageTocMode") "late" -}}
 {{- if or (eq (.Store.Get "pageTocMode") "off") (and $late (not $portal)) }}{{ $enabled = false }}{{ end -}}
 {{- if $enabled -}}

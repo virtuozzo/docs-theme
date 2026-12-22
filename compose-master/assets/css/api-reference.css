@@ -457,6 +457,50 @@ dialog.api-try::backdrop { background: rgba(10, 14, 24, .55); }
   cursor: pointer;
 }
 .api-try-send:disabled { opacity: .6; cursor: default; }
+.api-try-actions { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.api-try-actions .api-try-send { margin-top: 0; }
+.api-try-reset {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 7px 16px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.api-try-reset:hover { border-color: var(--accent-light); }
+.api-try-title { min-width: 0; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.api-try-path { padding: 8px 20px; border-bottom: 1px solid var(--border); }
+.api-try-path code { background: none; color: var(--text-muted); padding: 0; font-size: 12.5px; overflow-wrap: anywhere; }
+.api-try-code { border: 1px solid var(--border); border-radius: 8px; background: var(--code-bg); overflow: hidden; }
+.api-try-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding: 0 8px 0 14px;
+  font-family: ui-monospace, Menlo, Monaco, "Cascadia Mono", "Roboto Mono", monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--bg-toolbar);
+  border-bottom: 1px solid var(--border);
+}
+.api-try-copy {
+  font: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 10px;
+  color: var(--accent);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.api-try-copy:hover { border-color: var(--accent-light); }
+.api-try-code pre { border: 0; border-radius: 0; max-height: 50vh; }
 
 .api-try-empty { font-size: 13.5px; color: var(--text-muted); margin: 0; padding: 0; }
 .api-try-status { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 12px; }
@@ -478,3 +522,52 @@ dialog.api-try::backdrop { background: rgba(10, 14, 24, .55); }
   white-space: pre;
 }
 
+
+
+/* ---- "Try it" in the portal layout (params.portalLayout): a panel on the right of the window,
+   460 wide and as tall as the window; one column, the response under the form. The controls are
+   36 high and 8 round, as the others of the layout; the names of the fields are small capitals. */
+body.portal-layout dialog.api-try {
+  inset: 0 0 0 auto;
+  width: 460px;
+  max-width: 100vw;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  box-shadow: -16px 0 48px rgba(0, 0, 0, .2);
+}
+body.portal-layout dialog.api-try[open] { animation: api-try-in .2s ease-out; }
+@keyframes api-try-in { from { transform: translateX(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  body.portal-layout dialog.api-try[open] { animation: none; }
+}
+body.portal-layout dialog.api-try::backdrop { background: rgba(20, 24, 40, .45); }
+body.portal-layout .api-try-head { min-height: 60px; padding: 0 12px 0 20px; background: var(--bg); }
+body.portal-layout .api-try-body { display: block; overflow-y: auto; }
+body.portal-layout .api-try-form, body.portal-layout .api-try-response { padding: 20px; overflow: visible; }
+body.portal-layout .api-try-response { background: var(--bg); border-left: 0; border-top: 1px solid var(--border); }
+body.portal-layout .api-try h3 { font-size: 11px; letter-spacing: .04em; margin: 24px 0 10px; }
+body.portal-layout .api-try-form > h3:first-child { margin-top: 0; }
+body.portal-layout .api-try-field > .api-try-label:not(:has(code)) {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+body.portal-layout .api-try input[type="text"], body.portal-layout .api-try input[type="url"],
+body.portal-layout .api-try input[type="password"], body.portal-layout .api-try select {
+  height: 36px;
+  border-color: var(--border);
+  border-radius: 8px;
+}
+body.portal-layout .api-try textarea { border-color: var(--border); border-radius: 8px; }
+body.portal-layout .api-try-send, body.portal-layout .api-try-reset {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 8px;
+}
+body.portal-layout .api-try-reset { border-color: var(--border); }
+body.portal-layout .api-try input::placeholder { font-size: 13px; }

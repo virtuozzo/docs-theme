@@ -82,6 +82,13 @@
 
   {{- with $crumbs }}
   {{- $last := sub (len .) 1 }}
+  {{- /* The nearest name above the page that is a link: on a phone the path is this one link,
+         "← name", which leads a level up (portal layout, _portal-content.sass) */ -}}
+  {{- $up := -1 }}
+  {{- range $i, $c := . }}
+    {{- $next := "" }}{{ if lt $i $last }}{{ $next = (index $crumbs (add $i 1)).url }}{{ end }}
+    {{- if and (lt $i $last) (ne $c.url $.Permalink) (ne $c.url $next) }}{{ $up = $i }}{{ end }}
+  {{- end }}
 <nav class="breadcrumbs" aria-label="{{ partial "i18n-extended.html" (slice "breadcrumbs" "Breadcrumbs") }}" data-more="{{ partial "i18n-extended.html" (slice "breadcrumbs-more" "Show the full path") }}">
   <ol>
     {{- range $i, $c := . }}
@@ -92,7 +99,7 @@
     {{- else if or (eq $c.url $.Permalink) (eq $c.url $next) }}
     <li><span title="{{ $name }}">{{ $c.name | safeHTML }}</span></li>
     {{- else }}
-    <li><a href="{{ $c.url }}" title="{{ $name }}">{{ $c.name | safeHTML }}</a></li>
+    <li{{ if eq $i $up }} class="breadcrumbs-up"{{ end }}><a href="{{ $c.url }}" title="{{ $name }}">{{ $c.name | safeHTML }}</a></li>
     {{- end }}
     {{- end }}
   </ol>

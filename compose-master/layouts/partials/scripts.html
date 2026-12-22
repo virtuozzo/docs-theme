@@ -7,6 +7,8 @@
 {{- $parts := slice -}}
 {{- range $files }}{{ $parts = $parts | append (resources.Get . | resources.ExecuteAsTemplate . $) }}{{ end -}}
 {{- $parts = $parts | append (resources.Get "js/version-switch.js") (resources.Get "js/sidebar.js") -}}
+{{- /* Portal layout: its search dialog (portal/search.html) */ -}}
+{{- if (partialCached "portal/settings.html" . site.Language.Lang).on }}{{ $parts = $parts | append (resources.Get "js/portal-search.js") }}{{ end -}}
 {{- $bundle := $parts | resources.Concat "js/bundle.js" | resources.Minify | resources.Fingerprint "sha512" -}}
 {{- $isSearch := or (eq .Layout "search") (eq (path.Base (strings.TrimSuffix "/" (urls.Parse .RelPermalink).Path)) "search") -}}
 {{- if $isSearch }}

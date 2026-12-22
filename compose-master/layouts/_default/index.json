@@ -7,6 +7,8 @@
 {{- $item := dict "title" .Title "description" .Params.Seodesc "contents" (.Content | replaceRE `(?s)<!--noindex-->.*?<!--/noindex-->` "" | replaceRE `(?s)<textarea class="code-block-source".*?</textarea>` "" | replaceRE `(?s)<div class="code-block-toolbar">.*?</div>` "" | plainify | htmlUnescape) "permalink" .Permalink -}}
 {{- /* params.docSets: the page's doc set, for the set filter of the search results (search.js) */ -}}
 {{- with partial "docsets/own.html" . }}{{ $item = merge $item (dict "set" .) }}{{ end -}}
+{{- /* Portal layout: where the page is in the menu, shown above its title in the results */ -}}
+{{- if (partialCached "portal/settings.html" . site.Language.Lang).on }}{{ $item = merge $item (dict "path" (partial "search-crumb.html" .)) }}{{ end -}}
 {{- $.Scratch.Add "index" $item -}}
 {{- end -}}
 {{- end -}}

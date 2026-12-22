@@ -31,7 +31,10 @@
       "required": "required",
       "body": "Body",
       "confirm": "This request changes data. Send it.",
-      "send": "Send",
+      "send": "Send request",
+      "reset": "Reset",
+      "copy": "Copy",
+      "copied": "Copied",
       "close": "Close",
       "response-here": "The response appears here.",
       "your-platform": "Connection",
@@ -132,9 +135,13 @@
     ? el('label.api-try-confirm', confirmBox, T('confirm'))
     : null;
   var send = el('button.api-try-send', { type: 'submit', text: T('send') });
+  var reset = el('button.api-try-reset', { type: 'button', text: T('reset') });
   var problem = el('p.api-try-problem', { role: 'alert', hidden: true });
 
   var badge = bar.querySelector('.api-method').cloneNode(true);
+  // The name of the operation: the title of the page
+  var heading = document.querySelector('.main h1');
+  var title = el('span.api-try-title', { text: T('open') + (heading ? ' \u00b7 ' + heading.textContent.trim() : '') });
   var close = el('button.api-try-close', { type: 'button', 'aria-label': T('close'), text: '×' });
   var responseBox = el('div.api-try-response',
     el('p.api-try-empty', { text: T('response-here') }));
@@ -147,10 +154,11 @@
     paramSection,
     confirmRow,
     problem,
-    send);
+    el('div.api-try-actions', send, reset));
 
   var dialog = el('dialog.api-try', { 'aria-label': T('open') },
-    el('div.api-try-head', badge, el('code', { text: op.path }), close),
+    el('div.api-try-head', badge, title, close),
+    el('div.api-try-path', el('code', { text: op.path })),
     el('div.api-try-body', form, responseBox));
   document.body.appendChild(dialog);
 
@@ -204,6 +212,19 @@
     return { url: base + path + (query.length ? '?' + query.join('&') : ''), init: init };
   }
 
+  // A block of code as on the page: its kind and "Copy" on a bar, the text under it
+  function codeBox(kind, text) {
+    var copy = el('button.api-try-copy', { type: 'button', text: T('copy') });
+    copy.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(text).then(function () {
+        copy.textContent = T('copied');
+        setTimeout(function () { copy.textContent = T('copy'); }, 1500);
+      }, function () {});
+    });
+    return el('div.api-try-code', el('div.api-try-code-bar', el('span', { text: kind }), copy), el('pre', { tabindex: '0', text: text }));
+  }
+
   function showResponse(status, statusText, ms, headers, text) {
     var pretty = text;
     try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {}
@@ -221,7 +242,7 @@
     if (status === 401) hint = T('hint-401');
     if (status === 403) hint = T('hint-403');
     var parts = [head, hint ? el('p.api-try-hint', { text: hint }) : null, headers.length ? meta : null,
-      text ? el('pre', { tabindex: '0', text: pretty }) : el('p.api-try-empty', { text: T('no-body') })];
+      text ? codeBox(/^\s*[\[{]/.test(pretty) ? 'json' : 'text', pretty) : el('p.api-try-empty', { text: T('no-body') })];
     responseBox.replaceChildren.apply(responseBox, parts.filter(Boolean));
   }
 
@@ -250,6 +271,15 @@
       send.textContent = T('send');
       confirmBox.checked = false;
     });
+  });
+
+  // The parameters and the body as the dialog opened with them, and no response; the connection stays
+  reset.addEventListener('click', function () {
+    paramInputs.forEach(function (item) { item.input.value = ''; });
+    if (bodyInput) bodyInput.value = op.body.example;
+    confirmBox.checked = false;
+    problem.hidden = true;
+    responseBox.replaceChildren(el('p.api-try-empty', { text: T('response-here') }));
   });
 
   forget.addEventListener('click', function () {

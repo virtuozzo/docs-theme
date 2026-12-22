@@ -461,9 +461,16 @@ onReady(function () {
     loadActions();
 
     let content = document.querySelectorAll('main.main')[0];
-    let tables = content.querySelectorAll('table.wrapped');
+    // A table marked "wrapped" scrolls sideways in a box of its own (.table-default, _tables.sass).
+    // In the portal layout every table of the article does: a wide one does not push the page
+    // sideways on a narrow screen. Not a table inside another, nor the two cells of a code block.
+    let portal = document.body.classList.contains('portal-layout');
+    let tables = content.querySelectorAll(portal ? '.content table:not(.lntable)' : 'table.wrapped');
     tables.forEach(function(table) {
         if (table.parentElement && table.parentElement.classList.contains('table-default')) {
+            return;
+        }
+        if (portal && !table.classList.contains('wrapped') && table.parentElement.closest('table')) {
             return;
         }
         let wrapper = document.createElement('div');
@@ -659,8 +666,9 @@ if (document.readyState === 'loading') {
 // and applied before the first paint by head.html; a choice equal to the system preference is
 // dropped again, so the page keeps following the system.
 (function initThemeToggle() {
-    var button = document.querySelector('.theme-toggle');
-    if (!button) {
+    // (the portal layout has two: in its top bar and in the menu it opens on a narrow screen)
+    var buttons = document.querySelectorAll('.theme-toggle');
+    if (!buttons.length) {
         return;
     }
     var root = document.documentElement;
@@ -671,10 +679,12 @@ if (document.readyState === 'loading') {
     }
     function label() {
         var next = current() === 'dark' ? 'light' : 'dark';
-        button.setAttribute('aria-label', button.dataset['label' + next.charAt(0).toUpperCase() + next.slice(1)]);
-        button.title = button.getAttribute('aria-label');
+        buttons.forEach(function (button) {
+            button.setAttribute('aria-label', button.dataset['label' + next.charAt(0).toUpperCase() + next.slice(1)]);
+            button.title = button.getAttribute('aria-label');
+        });
     }
-    button.addEventListener('click', function () {
+    function toggle() {
         var next = current() === 'dark' ? 'light' : 'dark';
         var system = media.matches ? 'dark' : 'light';
         try {
@@ -689,6 +699,9 @@ if (document.readyState === 'loading') {
             root.setAttribute('data-theme', next);
         }
         label();
+    }
+    buttons.forEach(function (button) {
+        button.addEventListener('click', toggle);
     });
     if (media.addEventListener) {
         media.addEventListener('change', label);
@@ -748,6 +761,41 @@ if (document.readyState === 'loading') {
     });
 })();
 
+// Portal layout: where "On this page" has no room as a column (below 1280px; below 1440px on a page
+// with columns of its own, _portal.sass), the same list is under the page's title, closed, behind a
+// button with the column's name. A copy of the column's list: the column itself stays where it is
+// for the widths that show it.
+(function initInlinePageToc() {
+    var toc = document.querySelector('.portal-layout .main > .page-toc');
+    var title = document.querySelector('.portal-layout .main h1');
+    var list = toc && toc.querySelector('ul');
+    if (!toc || !title || !list) {
+        return;
+    }
+    var box = document.createElement('details');
+    box.className = 'page-toc-inline' + (toc.classList.contains('page-toc--late') ? ' page-toc-inline--late' : '');
+    var name = document.createElement('summary');
+    name.textContent = (toc.querySelector('.page-toc-title') || toc).textContent.trim() || toc.getAttribute('aria-label');
+    var nav = document.createElement('nav');
+    nav.setAttribute('aria-label', toc.getAttribute('aria-label') || name.textContent);
+    nav.appendChild(list.cloneNode(true));
+    // (the column marks the heading being read; the copy is a plain list)
+    nav.querySelectorAll('.current, .active').forEach(function (el) { el.classList.remove('current', 'active'); });
+    box.appendChild(name);
+    box.appendChild(nav);
+    title.insertAdjacentElement('afterend', box);
+    // A heading chosen, the list is out of the way
+    nav.addEventListener('click', function (event) {
+        if (event.target.closest('a')) { box.open = false; }
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && box.open && box.contains(document.activeElement)) {
+            box.open = false;
+            name.focus();
+        }
+    });
+}());
+
 // "On this page" (layouts/partials/page-toc.html: the wide layout with pageToc, or the portal layout): the heading being read is
 // highlighted while the page scrolls: the last one that has reached the top of the page, under the
 // header; at the very end of the page, the last one, which may never get that far up.
@@ -801,28 +849,3 @@ if (document.readyState === 'loading') {
     window.addEventListener('resize', schedule);
     update();
 })();
-
-// Portal layout (sidebar.html): Ctrl+K, or Cmd+K on a Mac, puts the cursor in the search box. The
-// hint in the box names the key of the visitor's system.
-(function initSearchKey() {
-    var hint = document.querySelector('.search-key');
-    var input = document.getElementById('docs-search');
-    if (!hint || !input) {
-        return;
-    }
-    var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-    if (mac) {
-        hint.textContent = '\u2318 K';
-    }
-    document.addEventListener('keydown', function (event) {
-        if ((event.key === 'k' || event.key === 'K') && (mac ? event.metaKey : event.ctrlKey) && !event.altKey && !event.shiftKey) {
-            // Phones and tablets: the search box is in the menu, which is closed
-            if (!input.offsetParent) {
-                return;
-            }
-            event.preventDefault();
-            input.focus();
-            input.select();
-        }
-    });
-}());

@@ -1,0 +1,17 @@
+{{- /*
+  What the search of the portal layout suggests while a query is typed (portal/search.html,
+  portal-search.js): the title of every page of the current language that the search index has
+  (layouts/_default/index.json), with its address, its doc set and the names of its two nearest
+  ancestors in the menu (search-crumb.html). A file of its own, about a fiftieth of index.json, which holds the text of
+  every page: it is fetched when the search is first opened.
+  Returns the address of the file, without the host: the page and the file are of one site.
+  Call with partialCached, keyed by language.
+*/ -}}
+{{- $items := slice -}}
+{{- range site.RegularPages -}}
+  {{- if not .Params.searchExclude -}}
+    {{- $items = $items | append (dict "t" .Title "u" .RelPermalink "s" (partial "docsets/own.html" .) "c" (partial "search-crumb.html" .)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $file := resources.FromString (printf "search/titles-%s.json" site.Language.Lang) ($items | jsonify) | fingerprint "md5" -}}
+{{- return $file.RelPermalink -}}

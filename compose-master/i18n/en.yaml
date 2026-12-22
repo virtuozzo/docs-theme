@@ -8,6 +8,8 @@ search-enter-query:
   other: "Please enter search query..."
 docs-menu:
   other: "Docs menu"
+more:
+  other: "More"
 menu: 
   other: "MENU"
 
@@ -152,3 +154,20 @@ api-no-response-body:
   other: "No response body."
 api-response-title:
   other: "%s response"
+# Portal layout: the product and version list (portal/brand.html) and the search dialog (portal/search.html).
+filter-products:
+  other: "Filter products"
+product:
+  other: "Product"
+version:
+  other: "Version"
+search-in-set:
+  other: "In %s"
+search-all-for:
+  other: "All results for \"%s\""
+search-no-titles:
+  other: "No page with these words in its title. Press Enter to search the text of the pages."
+search-keys:
+  other: "Up / Down to choose · Enter to open"
+search-clear:
+  other: "Clear"
