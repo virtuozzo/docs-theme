@@ -99,7 +99,7 @@
 {{- /* A password-protected page says so, and the markdown export (tools/llms) leaves it out of the files it writes */ -}}
 {{- if partial "private-page.html" . }}
 <meta name="private-page" content="true">
-{{- else if and (eq .Language.Lang "en") (not .IsHome) (ne .Layout "search") (ne .Kind "404") (gt (len (trim .Plain " \n")) 0) }}
+{{- else if and (eq .Language.Lang "en") (not .IsHome) (ne .Layout "search") (not (findRE `/404(\.html|/)?$` .RelPermalink)) (gt (len (trim .Plain " \n")) 0) }}
 {{- /* llms.txt v2: the markdown copy of this page and the llms.txt that covers it (tools/llms writes both) */}}
 <link rel="alternate" type="text/markdown" href="{{ strings.TrimSuffix "/" .Permalink }}.md">
 <link rel="describedby" type="text/plain" href="{{ "llms.txt" | absURL }}">
