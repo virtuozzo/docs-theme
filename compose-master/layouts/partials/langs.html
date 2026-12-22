@@ -1,0 +1,35 @@
+{{- /*
+  The language list of a translated page: the current language, which opens the others (sidebar.js).
+  One markup for the sidebar and for the top bar of the portal layout (portal/bar.html), where the
+  list is beside the theme switch; nothing for a page with no translation: a button that offers
+  no choice says there is one.
+  In the portal layout the button shows the code of the language and the list has the names of the
+  languages, the current one first and marked; elsewhere, as before, the other languages as
+  "code - name".
+  Context: the page.
+*/ -}}
+{{- if .IsTranslated }}
+{{- $portal := (partialCached "portal/settings.html" . site.Language.Lang).on }}
+<div class="langs">
+    <span class="current">
+        {{- $parts := split .Site.Language.Lang "-" -}}
+        {{- if and $portal (ge (len $parts) 1) }}{{ index $parts 0 }}
+        {{- else if ge (len $parts) 2 }}{{ index $parts 1 }}{{ else }}{{ .Site.Language.Lang }}{{ end -}}
+    </span>
+    <div class="langs-list">
+        {{- if $portal }}
+        <a href="{{ .RelPermalink }}" lang="{{ .Language.Lang }}" aria-current="true">{{ .Language.LanguageName | default .Language.Lang }}</a>
+        {{- range .Translations }}
+        <a href="{{ .RelPermalink }}" lang="{{ .Language.Lang }}" hreflang="{{ .Language.Lang }}">{{ .Language.LanguageName | default .Language.Lang }}</a>
+        {{- end }}
+        {{- else }}
+        {{- range .Translations }}
+        <a href="{{ .RelPermalink }}">
+            {{- $parts := split .Language.Lang "-" -}}
+            {{- if ge (len $parts) 2 }}{{ index $parts 1 }}{{ else }}{{ .Language.Lang }}{{ end }} - {{ .Language.LanguageName -}}
+        </a>
+        {{- end }}
+        {{- end }}
+    </div>
+</div>
+{{- end -}}

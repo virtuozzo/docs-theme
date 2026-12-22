@@ -1,0 +1,7 @@
+{{- /* One status of api-responses. Param: status. An empty body is a response without one. */ -}}
+{{- $status := .Get "status" -}}
+{{- $code := trim .Inner "\n" -}}
+{{- $html := printf `<p class="api-code-empty">%s</p>` (partial "i18n-extended.html" (slice "api-no-response-body" "No response body.") | htmlEscape) | safeHTML -}}
+{{- if $code }}{{ $html = transform.Highlight $code "json" "" }}{{ end -}}
+{{- $class := cond (in (slice "2" "3") (substr $status 0 1)) "api-code-ok" "api-code-fail" -}}
+{{- .Parent.Scratch.Add "items" (slice (dict "key" $status "label" $status "code" $code "html" $html "class" $class)) -}}

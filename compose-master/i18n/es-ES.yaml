@@ -119,3 +119,10 @@ doc-sets:
   other: "Secciones de la documentación"
 search-all-sets:
   other: "Todo"
+
+# Portal layout (params.portalLayout): the title of the list of documentations (portal/brand.html).
+all-documentation:
+  other: "Toda la documentación"
+# Release notes in the sidebar (params.releaseNotes): the row with every release (sidebar/release-notes.html).
+all-releases:
+  other: "Todas las versiones"

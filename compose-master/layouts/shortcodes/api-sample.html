@@ -1,0 +1,6 @@
+{{- /* One language of api-samples. Param: lang. Shown when the site lists the language (api/languages.html). */ -}}
+{{- $lang := .Get "lang" -}}
+{{- $code := trim .Inner "\n" -}}
+{{- range where (partialCached "api/languages.html" "languages") "id" $lang -}}
+  {{- $.Parent.Scratch.SetInMap "items" .id (dict "key" .id "label" .label "code" $code "html" (transform.Highlight $code .chroma "")) -}}
+{{- end -}}

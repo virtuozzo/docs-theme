@@ -16,6 +16,8 @@ html
   --border-strong: rgba(94, 108, 158, 0.2)
   --accent: #254D90
   --accent-light: #86A2ED
+  // A visited link of the text (portal layout: _portal-content.sass)
+  --link-visited: #5b3fa0
   --brand: #CB333B
   --shadow: rgba(94, 108, 158, 0.3) 0 0 10px 0
   // Code blocks: the shadow alone is enough on a light page (no border, so the blocks keep their size);
@@ -52,6 +54,8 @@ html
   // Header logo (a dark monochrome SVG) and the theme switch icon (the scheme the switch leads to)
   --to-top-bg: rgba(0, 0, 0, .87)
   --logo-filter: none
+  // The footer logo is white: dark on a light footer (portal layout, _portal.sass)
+  --footer-image-filter: brightness(0) opacity(.7)
   --image-bg: transparent
   // Content images: square as before on a light page, rounded with the light backdrop of the dark scheme
   --image-radius: 0

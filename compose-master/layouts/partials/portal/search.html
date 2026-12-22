@@ -1,0 +1,43 @@
+{{- /*
+  The search of the portal layout: a dialog over the page, opened by the search button of the
+  sidebar or of the bar and by Ctrl+K (portal-search.js). While a query is typed it suggests pages
+  by their titles (portal/search-titles.html), grouped by doc set; Enter with no suggestion chosen
+  sends the query to the search page, as the form does without scripts.
+  The doc sets are a row of choices, which starts at the set of the page: one set narrows the
+  suggestions and the results to it.
+*/ -}}
+{{- $action := partial "search-action.html" . -}}
+{{- $label := partial "i18n-extended.html" (slice "search" "Search") -}}
+{{- $own := partial "docsets/own.html" . -}}
+{{- $sets := slice -}}
+{{- range partialCached "docsets/list.html" . site.Language.Lang }}{{ if not .foreign }}{{ $sets = $sets | append . }}{{ end }}{{ end }}
+<dialog class="portal-search" id="portal-search" aria-label="{{ $label }}"
+        data-titles="{{ partialCached "portal/search-titles.html" . site.Language.Lang }}"
+        data-own="{{ $own }}"
+        data-in="{{ partial "i18n-extended.html" (slice "search-in-set" "In %s") }}"
+        data-all-for="{{ partial "i18n-extended.html" (slice "search-all-for" "All results for \"%s\"") }}"
+        data-none="{{ partial "i18n-extended.html" (slice "search-no-titles" "No page with these words in its title. Press Enter to search the text of the pages.") }}">
+  <form action="{{ $action.url }}" role="search">
+    {{- with $action.lang }}
+    <input type="hidden" name="lang" value="{{ . }}">
+    {{- end }}
+    <div class="portal-search-field">
+      <input type="search" id="portal-search-input" name="s" placeholder="{{ $label }}" aria-label="{{ $label }}" autocomplete="off" spellcheck="false" required
+             role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="portal-search-list">
+      <button type="button" class="portal-search-close" aria-label="{{ partial "i18n-extended.html" (slice "close" "Close") }}">Esc</button>
+    </div>
+    {{- if gt (len $sets) 1 }}
+    <div class="portal-search-sets" role="radiogroup" aria-label="{{ partial "i18n-extended.html" (slice "doc-sets" "Documentation sets") }}">
+      <label><input type="radio" name="set" value=""{{ if not $own }} checked{{ end }}><span>{{ partial "i18n-extended.html" (slice "search-all-sets" "All") }}</span></label>
+      {{- range $sets }}
+      <label><input type="radio" name="set" value="{{ .id }}"{{ if eq .id $own }} checked{{ end }}><span>{{ .title }}</span></label>
+      {{- end }}
+    </div>
+    {{- end }}
+    <div class="portal-search-list" id="portal-search-list" role="listbox" aria-label="{{ $label }}"></div>
+    <div class="portal-search-foot">
+      <span class="portal-search-hint">{{ partial "i18n-extended.html" (slice "search-keys" "Up / Down to choose · Enter to open") }}</span>
+      <button type="submit" class="portal-search-all" hidden></button>
+    </div>
+  </form>
+</dialog>

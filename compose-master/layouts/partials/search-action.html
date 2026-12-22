@@ -1,0 +1,19 @@
+{{- /*
+  Where a search form sends its query: the search page of the current language (content/<lang>/search.md)
+  when the language has one, otherwise the first language's search page, with the language to
+  name in a hidden "lang" field, which tells search.js which language's index.json to load.
+  Returns dict "url" and "lang" ("" when the search page is of the current language).
+*/ -}}
+{{- $page := site.GetPage "/search" -}}
+{{- if not $page -}}
+  {{- range site.Sites -}}
+    {{- if not $page }}{{ $page = .GetPage "/search" }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $url := "search/" | absLangURL -}}
+{{- $lang := "" -}}
+{{- with $page -}}
+  {{- $url = .Permalink -}}
+  {{- if ne .Language.Lang site.Language.Lang }}{{ $lang = site.Language.Lang }}{{ end -}}
+{{- end -}}
+{{- return (dict "url" $url "lang" $lang) -}}

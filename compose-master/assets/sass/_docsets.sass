@@ -7,14 +7,14 @@ $menu-gap: 16px
 .doc-sets
   position: sticky
   z-index: 19
-  // The header is fixed; these are its heights less the 1px border, which the row's own replaces
-  top: 57px
+  // Under the fixed header
+  top: $header-height
   flex: 0 0 100%
   width: 100%
   background: var(--bg)
   border-bottom: 1px solid var(--border)
-  @media (max-width: 1200px)
-    top: 65px
+  @media (max-width: $header-narrow)
+    top: $header-height-narrow
   // Up to 1024px the header is not fixed (_nav.sass) and scrolls away: the row sticks to the top
   @media (max-width: 1024px)
     top: 0
@@ -107,18 +107,18 @@ $menu-gap: 16px
       // 40px: the page's own space above its content (.main-content-wrapper > .container, main.sass)
       margin-top: -($doc-sets-height + 40px - $menu-gap)
       > .sticky
-        top: 57px + $menu-gap
-        @media (max-width: 1200px)
-          top: 65px + $menu-gap
+        top: $header-height + $menu-gap
+        @media (max-width: $header-narrow)
+          top: $header-height-narrow + $menu-gap
     .aside-menu
       display: flex
       flex-direction: column
       // --menu-top: where the menu starts in the window (sidebar.html sets it while the page scrolls):
       // lower before the page is scrolled, when the banner is above it. The menu then ends in the
       // window at any scroll, with its fixed entries (params.sidebarLinks) in view.
-      max-height: calc(100vh - var(--menu-top, #{57px + $menu-gap}) - #{$menu-gap})
-      @media (max-width: 1200px)
-        max-height: calc(100vh - var(--menu-top, #{65px + $menu-gap}) - #{$menu-gap})
+      max-height: calc(100vh - var(--menu-top, #{$header-height + $menu-gap}) - #{$menu-gap})
+      @media (max-width: $header-narrow)
+        max-height: calc(100vh - var(--menu-top, #{$header-height-narrow + $menu-gap}) - #{$menu-gap})
       > *
         flex: 0 0 auto
       .aside-menu-wrapp
@@ -164,3 +164,7 @@ $menu-gap: 16px
   font-size: 12px
   font-weight: 400
   vertical-align: middle
+
+// API pages (layout: api): where their sticky examples column stops, under the header and the row
+.has-doc-sets .api-page
+  --api-top: #{$header-height + $doc-sets-height + 21px}

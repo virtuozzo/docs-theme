@@ -1,9 +1,14 @@
+{{- /* The search index (search.js). A layout keeps a part of its page out of it between the comments
+       <!--noindex--> and <!--/noindex-->: the generated examples of an API page (api/code-group.html)
+       are most of such a page and say nothing that a search is for. */ -}}
 {{- $.Scratch.Add "index" slice -}}
 {{- range .Site.RegularPages -}}
 {{- if not .Params.searchExclude }}
-{{- $item := dict "title" .Title "description" .Params.Seodesc "contents" (.Content | replaceRE `(?s)<textarea class="code-block-source".*?</textarea>` "" | replaceRE `(?s)<div class="code-block-toolbar">.*?</div>` "" | plainify | htmlUnescape) "permalink" .Permalink -}}
+{{- $item := dict "title" .Title "description" .Params.Seodesc "contents" (.Content | replaceRE `(?s)<!--noindex-->.*?<!--/noindex-->` "" | replaceRE `(?s)<textarea class="code-block-source".*?</textarea>` "" | replaceRE `(?s)<div class="code-block-toolbar">.*?</div>` "" | plainify | htmlUnescape) "permalink" .Permalink -}}
 {{- /* params.docSets: the page's doc set, for the set filter of the search results (search.js) */ -}}
 {{- with partial "docsets/own.html" . }}{{ $item = merge $item (dict "set" .) }}{{ end -}}
+{{- /* Portal layout: where the page is in the menu, shown above its title in the results */ -}}
+{{- if (partialCached "portal/settings.html" . site.Language.Lang).on }}{{ $item = merge $item (dict "path" (partial "search-crumb.html" .)) }}{{ end -}}
 {{- $.Scratch.Add "index" $item -}}
 {{- end -}}
 {{- end -}}

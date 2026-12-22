@@ -1,0 +1,33 @@
+{{- /*
+  One opt-in option of the theme, read the same way for all of them. Args: the name of the param
+  (params.<name>). Returns dict "on" (the option is on), "opts" (its settings, a map, empty when it
+  has none) and "value" (what a short form gives: the string of `name: something`, else "").
+
+  The forms a site can write, all of them for every option:
+
+    params:
+      name: true                 # on, with the defaults
+      name: false                # off (as is leaving it out)
+      name: something            # on, where the option has one main setting (see its own partial)
+      name:                      # on, with settings...
+        setting: value
+        enabled: false           # ...unless it says so: the way to turn a configured option off
+
+  From the environment a map cannot be replaced by a value, so an option that config.yaml sets up
+  with settings is turned off with HUGO_PARAMS_<NAME>_ENABLED=false, and one setting is changed
+  with HUGO_PARAMS_<NAME>_<SETTING>=value. Such values arrive as strings, hence the prints.
+
+  Call with partialCached, the name as the variant: partialCached "option.html" "wideLayout" "wideLayout".
+*/ -}}
+{{- $v := index site.Params (lower .) -}}
+{{- $on := false -}}
+{{- $opts := dict -}}
+{{- $value := "" -}}
+{{- if reflect.IsMap $v -}}
+  {{- $on = ne (print (index $v "enabled")) "false" -}}
+  {{- $opts = $v -}}
+{{- else if $v -}}
+  {{- $on = ne (print $v) "false" -}}
+  {{- if and $on (ne (print $v) "true") }}{{ $value = print $v }}{{ end -}}
+{{- end -}}
+{{- return (dict "on" $on "opts" $opts "value" $value) -}}

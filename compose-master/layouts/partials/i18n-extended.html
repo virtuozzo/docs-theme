@@ -12,4 +12,5 @@
 {{- end }}
 
 {{- $result := cond (ne $val "") $val (i18n $key | default $default) }}
-{{ trim $result " \t\n\r" }}
+{{- /* (returned, not printed: the caller gets the text alone, with no line break around it) */ -}}
+{{- return (trim $result " \t\n\r") -}}

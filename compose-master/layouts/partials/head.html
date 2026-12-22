@@ -111,13 +111,14 @@
 {{- end }}
 {{- /* The notice banner (baseof.html) is the LCP element; its background comes from CSS, so the browser
        finds it only after styles.css is parsed. Preload it on pages that show the banner. */}}
-{{- if .Params.bannerText | default .Site.Params.notice }}
+{{- if and (.Params.bannerText | default .Site.Params.notice) (not (partialCached "portal/settings.html" . site.Language.Lang).on) }}
 {{- /* Desktop only: on phones (<=768px, main.sass) the banner is a CSS gradient and the image is not used */}}
 <link rel="preload" href='{{ "images/banner.webp" | relURL }}' as="image" type="image/webp" fetchpriority="high" media="(min-width: 769px)">
 {{- end }}
 <link rel="preload" href="https://www.virtuozzo.com/wp-content/themes/virtuozzo/assets/fonts/open-sans-v15-latin-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="https://www.virtuozzo.com/wp-content/themes/virtuozzo/assets/fonts/open-sans-v15-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="https://www.virtuozzo.com/wp-content/themes/virtuozzo/assets/fonts/open-sans-v15-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+{{- partial "api/head.html" . }}
 <link rel="stylesheet" id="footer-css" href="https://www.virtuozzo.com/wp-content/themes/virtuozzo/assets/css/blocks/footer.css" media="all">
 {{- if site.Params.darkMode }}
 {{- /* The visitor's choice from the header switch (assets/js/index.js), before the first paint */}}

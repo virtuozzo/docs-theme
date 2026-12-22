@@ -1,29 +1,3 @@
-$(function () {
-    $('.header-search--button').click(function () {
-        $('#search-outer').toggleClass('open')
-    });
-
-    $('.search-box--close').click(function () {
-        $('#search-outer').toggleClass('open')
-    });
-
-
-});
-
-$(document).on('click', '.clear-search', function (e) {
-    $('.search-box-side form').removeClass('active').find('[name="s"]').val('');
-    var results = $('#search-results');
-    results.html($('<p>').text(results.attr('data-enter-query') || 'Please enter search query...'));
-});
-$(document).on('keyup', '.search-box-side input', function (e) {
-    var form = $(this).closest('form');
-    if ($(this).val() !== '') {
-        form.addClass('active');
-    } else {
-        form.removeClass('active');
-    }
-});
-
 var Docs = window.Docs || {};
 
 Docs.Search = (function (that) {
@@ -410,6 +384,8 @@ Docs.Search = (function (that) {
     that.populateResults = function (result) {
         $.each(result, function (key, value) {
             var snippet = that.buildSnippet(value);
+            var hasPath = typeof value.item.path === 'string';
+            var place = $.grep([that.setTitle(value.item.set), value.item.path], function (part) { return !!part; }).join(' / ');
             var snippetHighlights = value.highlights || [];
 
             //pull template from hugo templarte definition
@@ -421,8 +397,11 @@ Docs.Search = (function (that) {
                 link: that.escapeAttr(value.item.permalink || ''),
                 tags: value.item.tags,
                 categories: value.item.categories,
+                // Portal layout (index.json has "path"): the set and the place of the page in its menu,
+                // on a line above the title
+                path: hasPath && place ? '<p class="search-path">' + that.escapeHtml(place) + '</p>' : '',
                 // Shown when all sets are listed together; within one set it would repeat on every result
-                set: !that.setTitle(that.set) && that.setTitle(value.item.set)
+                set: !hasPath && !that.setTitle(that.set) && that.setTitle(value.item.set)
                     ? '<span class="search-set">' + that.escapeHtml(that.setTitle(value.item.set)) + '</span>' : '',
                 snippet: snippet
             });
@@ -514,7 +493,7 @@ Docs.Search = (function (that) {
     that.lang = that.param("lang").trim();
     // A new search from this page stays in the language of the results.
     if (that.lang) {
-        $('.search-box-side form').each(function () {
+        $('.search-box-side form, .search-page-form').each(function () {
             var form = $(this);
             if (!form.find('input[name="lang"]').length) {
                 form.append($('<input type="hidden" name="lang">').val(that.lang));
@@ -522,13 +501,32 @@ Docs.Search = (function (that) {
         });
     }
 
+    // Portal layout: the button in the field of the search page empties it
+    $('.search-page-clear').on('click', function () {
+        $(this).closest('form').find('[name="s"]').val('').trigger('focus');
+    });
+
     that.set = that.param("set").trim();
     // A new search from this page stays in the set the results are narrowed to.
     if (that.setTitle(that.set)) {
-        $('.search-box-side form').each(function () {
+        $('.search-box-side form, .search-page-form').each(function () {
             var form = $(this);
             if (!form.find('input[name="set"]').length) {
                 form.append($('<input type="hidden" name="set">').val(that.set));
+            }
+        });
+    }
+    // The tabs and the menu follow the set the results are narrowed to. With every set searched no
+    // tab is the current one: the page is of no set, and the first tab would claim it.
+    if (that.sets.length) {
+        var shownSet = that.setTitle(that.set) ? that.set : '';
+        $('.doc-sets a[data-doc-set]').each(function () {
+            var on = $(this).attr('data-doc-set') === shownSet;
+            $(this).attr('aria-current', on ? 'true' : null).parent().toggleClass('current', on);
+        });
+        $.each(that.sets, function (i, set) {
+            if (set.id === shownSet && set.menu && window.docsSidebar) {
+                window.docsSidebar.showMenu(set.menu);
             }
         });
     }

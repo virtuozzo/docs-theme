@@ -1,0 +1,369 @@
+// Portal layout (_portal.sass): the content of a page, as the design draws it. Every rule is under
+// body.portal-layout, so the standard layout is not touched.
+//   Text       H1 36/44, H2 26/34, H3 19/26 semibold, H4 16/24 semibold, body 16/26, small 13/18
+//   Links      the accent colour, underlined under the pointer, violet once visited
+//   Callouts   a 1px line of the callout's colour on a tint of it, 8 round, a small round icon
+//   Code       a 1px line, 8 round, no shadow; the name and "Copy" on a tinted bar
+//   Tables     a 1px line around, 8 round; a tinted head with dark text, a line between the rows
+//   Tabs       names on a line, the chosen one underlined, as the tabs of the top bar
+//   Search     the query in a field, the sets as choices, each result under its place in the menu
+//   Phones     the path above the title is one link, a level up
+
+body.portal-layout
+  --callout-note: #{rgba(#86A2ED, .1)}
+  --callout-warning: #{rgba(#CB333B, .06)}
+
+  // ---- text --------------------------------------------------------------------------------------
+
+  .main
+    h1
+      font-size: 36px
+      line-height: 44px
+      @media (max-width: 599.98px)
+        font-size: 28px
+        line-height: 36px
+    // (not an API page: its headings and text are set by api-reference.css)
+    .content:not(.api-page)
+      h2
+        font-size: 26px
+        line-height: 34px
+        @media (max-width: 599.98px)
+          font-size: 22px
+          line-height: 30px
+      h3
+        font-size: 19px
+        font-weight: 600
+        line-height: 26px
+      h4, h5
+        font-size: 16px
+        font-weight: 600
+        line-height: 24px
+      p, li, dd, dt
+        font-size: 16px
+        line-height: 26px
+      small, figcaption
+        font-size: 13px
+        line-height: 18px
+
+  // 24px between the path and the title
+  .breadcrumbs
+    margin-bottom: 24px
+
+  // Links of the text (a link with a class is a control: a button, a card, an anchor of a heading)
+  .main .content
+    p, li, dd, td
+      > a:not([class]), > strong > a:not([class]), > em > a:not([class])
+        color: var(--accent)
+        text-decoration: none
+        &:visited
+          color: var(--link-visited)
+        &:hover
+          color: var(--accent)
+          text-decoration: underline
+          text-underline-offset: 3px
+
+  // ---- callouts ----------------------------------------------------------------------------------
+
+  // (note.html is .warning-block, tip.html is .notify-block; .main: over the size of the text above)
+  .main .content:not(.api-page), .content
+    .notify-block, .warning-block
+      display: flex
+      align-items: flex-start
+      gap: 10px
+      margin: 20px 0
+      padding: 12px 16px
+      border: 1px solid var(--accent-light)
+      border-radius: 8px
+      background: var(--callout-note)
+      // The icon: a filled circle with "i"
+      &:before
+        float: none
+        flex: 0 0 18px
+        width: 18px
+        height: 18px
+        margin: 3px 0 0
+        background: var(--accent-light)
+        -webkit-mask: no-repeat center/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill-rule='evenodd' d='M9 0a9 9 0 1 1 0 18A9 9 0 0 1 9 0Zm-1 7.5v6h2v-6H8Zm1-3.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z'/%3E%3C/svg%3E")
+        mask: no-repeat center/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill-rule='evenodd' d='M9 0a9 9 0 1 1 0 18A9 9 0 0 1 9 0Zm-1 7.5v6h2v-6H8Zm1-3.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z'/%3E%3C/svg%3E")
+      &:after
+        display: none
+      .center-align
+        flex: 1 1 auto
+        min-width: 0
+        padding: 0
+      p, li
+        font-size: 15px
+        line-height: 24px
+      p
+        margin: 0
+        padding: 0
+        & + p, & + ul, & + ol
+          margin-top: 8px
+      ul, ol
+        display: block
+      img
+        margin: 8px 0
+    // The warning: the brand red, a circle with "!"
+    .warning-block
+      border-color: var(--brand)
+      background: var(--callout-warning)
+      &:before
+        background: var(--brand)
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill-rule='evenodd' d='M9 0a9 9 0 1 1 0 18A9 9 0 0 1 9 0ZM8 4.5v6h2v-6H8Zm1 7.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z'/%3E%3C/svg%3E")
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill-rule='evenodd' d='M9 0a9 9 0 1 1 0 18A9 9 0 0 1 9 0ZM8 4.5v6h2v-6H8Zm1 7.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z'/%3E%3C/svg%3E")
+
+  // ---- code --------------------------------------------------------------------------------------
+
+  .code-block, .tabs-container
+    border: 1px solid var(--border)
+    border-radius: 8px
+    box-shadow: none
+  .code-block-toolbar
+    border-bottom-color: var(--border)
+  .code-block-label
+    font-weight: 400
+    letter-spacing: 0
+    text-transform: none
+  .code-copy-btn
+    border-color: var(--border)
+    &:hover
+      border-color: var(--accent-light)
+  .content:not(.api-page) pre
+    font-size: 13px
+    line-height: 20px
+
+  // ---- tabs --------------------------------------------------------------------------------------
+
+  // Tabs of the text (tabs.html). Not the tabs of code alone (.tabs-code): they are a code block
+  // with several names on its bar.
+  .tabs-container:not(.tabs-code)
+    border: 0
+    border-radius: 0
+    overflow: visible
+    > .tabs-header
+      gap: 24px
+      background: none
+      border-bottom: 1px solid var(--border)
+      overflow-x: auto
+      scrollbar-width: none
+    .tab-button
+      flex: 0 0 auto
+      margin-bottom: -1px
+      padding: 10px 2px
+      border-right: 0
+      border-bottom: 2px solid transparent
+      border-radius: 0
+      background: none
+      color: var(--text-muted)
+      font-family: inherit
+      font-size: 15px
+      font-weight: 500
+      white-space: nowrap
+      &:hover
+        background: none
+        color: var(--text)
+        border-bottom-color: var(--accent-light)
+      &.active
+        margin-bottom: -1px
+        background: none
+        color: var(--accent)
+        border-bottom-color: var(--accent)
+    .tab-panel
+      padding: 16px 0 0
+  .tabs-container.tabs-code > .tabs-header
+    border-bottom: 1px solid var(--border)
+
+  // ---- tables ------------------------------------------------------------------------------------
+
+  // (index.js wraps every table of the text in .table-default, which scrolls it sideways: _portal.sass)
+  .content .table-default
+    margin: 20px 0
+    border: 1px solid var(--border)
+    border-radius: 8px
+    > table:not(.lntable)
+      width: 100%
+      border-collapse: separate
+      border-spacing: 0
+      th, td, tbody th:first-child, > thead > tr > th:first-child, td:first-child
+        padding: 10px 14px
+        border: 0
+        background: var(--bg)
+        color: var(--text)
+        font-size: 14px
+        line-height: 22px
+        text-align: left
+        vertical-align: top
+      > thead > tr > th, > thead > tr > th:first-child
+        background: var(--bg-soft)
+        font-size: 13px
+        // (over the theme's own weight of a head cell, which is !important)
+        font-weight: 600 !important
+        line-height: 20px
+        white-space: nowrap
+      // A line between the rows, none under the last
+      // (:first-child: as specific as the rule of the first column above)
+      > tbody > tr > td, > tbody > tr > th, > tbody > tr > td:first-child, > tbody > tr > th:first-child
+        border-top: 1px solid var(--border)
+      > tbody:first-child > tr:first-child
+        > td, > th, > td:first-child, > th:first-child
+          border-top: 0
+      p, li
+        font-size: 14px
+        line-height: 22px
+
+  // ---- images ------------------------------------------------------------------------------------
+
+  // A screenshot that opens larger (imagePopup.html): a line around it, so a white one has an edge
+  .content .imagePopup img
+    border: 1px solid var(--border)
+    border-radius: 8px
+
+  // ---- search page -------------------------------------------------------------------------------
+
+  // The query, in a field that searches again (layouts/_default/search.html): a search icon, and
+  // a button that empties it
+  .search-page-form
+    position: relative
+    max-width: 808px
+    margin: 16px 0 20px
+    &:before
+      content: ''
+      position: absolute
+      top: 11px
+      left: 14px
+      width: 18px
+      height: 18px
+      background: var(--text-muted)
+      pointer-events: none
+      -webkit-mask: no-repeat center/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")
+      mask: no-repeat center/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")
+    input
+      display: block
+      width: 100%
+      height: 40px
+      padding: 0 44px 0 42px
+      border: 1px solid var(--border)
+      border-radius: 8px
+      background: var(--bg)
+      color: var(--text)
+      font-family: inherit
+      font-size: 15px
+      appearance: none
+      &::placeholder
+        color: var(--text-muted)
+        font-size: 15px
+      &::-webkit-search-cancel-button
+        display: none
+      &:focus
+        border-color: var(--accent)
+        outline: 0
+  .search-page-clear
+    position: absolute
+    top: 2px
+    right: 2px
+    width: 36px
+    height: 36px
+    padding: 0
+    border-radius: 6px
+    background: none
+    cursor: pointer
+    &:before
+      content: ''
+      display: block
+      width: 100%
+      height: 100%
+      background: var(--text-muted)
+      -webkit-mask: no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E")
+      mask: no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E")
+    &:hover:before
+      background: var(--text)
+  // (nothing to empty)
+  .search-page-form input:placeholder-shown + .search-page-clear
+    display: none
+
+  // The sets: the shape of the choices in the search dialog
+  .search-sets
+    gap: 6px
+    margin-bottom: 20px
+    a
+      padding: 5px 10px
+      border-radius: 6px
+      color: var(--text)
+      font-size: 13px
+      line-height: 18px
+      span
+        margin-left: 6px
+        color: var(--text-muted)
+        font-weight: 400
+      &.current
+        border-color: var(--accent)
+        background: var(--bg-soft)
+        color: var(--accent)
+        font-weight: 600
+
+  // A result: its place in the menu, its title, two lines of the text with the words found in bold
+  #search-results
+    max-width: 808px
+    > div:not(.search-sets):not(.pagination)
+      margin: 0 0 24px
+    .search-path
+      margin: 0 0 2px
+      padding: 0
+      color: var(--text-muted)
+      font-size: 12px
+      line-height: 18px
+    h4
+      margin: 0
+      padding: 0
+      font-size: 19px
+      font-weight: 400
+      line-height: 26px
+      a
+        color: var(--accent)
+        text-decoration: none
+        &:hover
+          text-decoration: underline
+          text-underline-offset: 3px
+    h4 + p
+      display: -webkit-box
+      margin: 4px 0 0
+      padding: 0
+      color: var(--text-muted)
+      font-size: 14px
+      line-height: 22px
+      overflow: hidden
+      -webkit-box-orient: vertical
+      -webkit-line-clamp: 2
+    mark
+      padding: 0
+      background: none
+      color: var(--accent)
+      font-weight: 700
+    // (in the text only: a title is not marked)
+    h4 mark
+      color: inherit
+      font-weight: inherit
+
+  // ---- phones ------------------------------------------------------------------------------------
+
+  // The path above the title is one link, "← name", a level up (breadcrumbs.html marks it); the
+  // whole path stays in the page's structured data. A page with no link above it keeps its path.
+  @media (max-width: 599.98px)
+    // (the actions of the page, when it has them, are on the middle of the link's line)
+    .page-top
+      align-items: center
+    .breadcrumbs:has(.breadcrumbs-up)
+      margin-bottom: 8px
+      li
+        display: none
+      li.breadcrumbs-up
+        display: flex
+        &::after
+          display: none
+        a
+          max-width: 100%
+          // (a target for a finger: 44 high)
+          padding: 12px 0
+          &:before
+            content: '\2190'
+            margin-right: 6px

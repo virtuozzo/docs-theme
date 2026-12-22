@@ -119,3 +119,10 @@ doc-sets:
   other: "ドキュメントセット"
 search-all-sets:
   other: "すべて"
+
+# Portal layout (params.portalLayout): the title of the list of documentations (portal/brand.html).
+all-documentation:
+  other: "すべてのドキュメント"
+# Release notes in the sidebar (params.releaseNotes): the row with every release (sidebar/release-notes.html).
+all-releases:
+  other: "すべてのリリース"

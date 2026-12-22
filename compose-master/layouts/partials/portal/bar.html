@@ -1,0 +1,56 @@
+{{- /*
+  The top bar of the portal layout (portal/settings.html), beside the sidebar: the doc set tabs on
+  the left; the links to the site, the language list, the theme switch and the button on the right.
+  The links are three lists while there is room, one "More" list below 1280px (_portal.sass).
+  Below 900px there is no sidebar beside the page: the bar has the button that opens the menu
+  (sidebar.js), the logo and the button that opens the search (portal/search.html); the tabs are a
+  row of their own, and the language list and the theme switch are in the menu (portal/brand.html).
+*/ -}}
+{{- $links := partial "header-links.html" . -}}
+<div class="portal-bar" id="top" role="banner">
+  <div class="portal-bar-inner">
+    <button type="button" class="sidebar-menu portal-menu-button" aria-label="{{ partial "i18n-extended.html" (slice "docs-menu" "Docs Menu") }}"></button>
+    <a class="portal-bar-logo" href="{{ site.Home.Permalink }}">{{ partial "portal/logo.html" . }}</a>
+    <a class="portal-search-open portal-search-button" href="{{ (partial "search-action.html" .).url }}" role="button" aria-label="{{ partial "i18n-extended.html" (slice "search" "Search") }}"></a>
+    {{- partial "docsets/nav.html" (dict "page" . "class" "doc-sets--bar") }}
+    <nav class="portal-links" aria-label="virtuozzo.com">
+      <ul>
+        {{- range $links }}
+        {{- if not .button }}
+        <li class="portal-links-group">
+          <button type="button" aria-haspopup="true">{{ .title }}</button>
+          <ul>
+            {{- range .items }}
+            <li><a href="{{ .url }}">{{ .title }}</a></li>
+            {{- end }}
+          </ul>
+        </li>
+        {{- end }}
+        {{- end }}
+        {{- /* The same links as one list, each group under its name */}}
+        <li class="portal-links-group portal-links-group--more">
+          <button type="button" aria-haspopup="true">{{ partial "i18n-extended.html" (slice "more" "More") }}</button>
+          <ul>
+            {{- range $links }}
+            {{- if not .button }}
+            <li class="portal-links-title">{{ .title }}</li>
+            {{- range .items }}
+            <li><a href="{{ .url }}">{{ .title }}</a></li>
+            {{- end }}
+            {{- end }}
+            {{- end }}
+          </ul>
+        </li>
+      </ul>
+    </nav>
+    <div class="portal-tools">
+      {{- partial "langs.html" . }}
+      {{- partial "theme-toggle.html" . }}
+    </div>
+    {{- range $links }}
+    {{- if .button }}
+    <a class="portal-cta" href="{{ .url }}">{{ .title }}</a>
+    {{- end }}
+    {{- end }}
+  </div>
+</div>

@@ -6,7 +6,7 @@
 {{- $sets := partialCached "docsets/list.html" .page site.Language.Lang -}}
 {{- if gt (len $sets) 1 -}}
 {{- $current := partial "docsets/current.html" .page }}
-<nav class="doc-sets{{ with .class }} {{ . }}{{ end }}" aria-label="{{ trim (partial "i18n-extended.html" (slice "doc-sets" "Documentation sets")) " \t\r\n" }}">
+<nav class="doc-sets{{ with .class }} {{ . }}{{ end }}" aria-label="{{ partial "i18n-extended.html" (slice "doc-sets" "Documentation sets") }}">
   <div class="jlc-container">
     <ul>
       {{- range $sets }}

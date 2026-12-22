@@ -3,28 +3,13 @@
         <div class="logo-part">
             <div class="left-header">
                 <a class="jelastic-logo" href="{{ .Site.BaseURL }}">
-                    {{ if .Site.Params.logo }}
-                    <img class="main-logo nolaz {{ .Site.Params.logoClass }}" alt="{{ .Site.Params.pageSeoTitle }}"
-                         width="{{ .Site.Params.logoWidth }}" height="{{ .Site.Params.logoHeight }}"
-                         src="{{ .Site.BaseURL }}images/{{ .Site.Params.logo }}">
-                    {{ end }}
+                    {{ if .Site.Params.logo }}{{ partial "logo.html" (dict "class" "main-logo") }}{{ end }}
                     <img class="mobile-logo nolaz" alt="Virtuozzo logo" width="180" height="35"
                          src="{{ .Site.BaseURL }}images/vz_logo.svg">
                 </a>
 
-                {{ if .Site.Params.versions }}
-                <div class="versions">
-                    <span class="current">
-                        {{ .Site.Params.version }}
-                    </span>
-                    <div class="versions-list">{{ partial "versions-list.html" . }}</div>
-                </div>
-                {{ end }}
-                {{ if .Site.Params.darkMode }}
-                {{- $toDark := trim (partial "i18n-extended.html" (slice "theme-dark" "Switch to dark mode")) " \n" }}
-                {{- $toLight := trim (partial "i18n-extended.html" (slice "theme-light" "Switch to light mode")) " \n" }}
-                <button type="button" class="theme-toggle" data-label-dark="{{ $toDark }}" data-label-light="{{ $toLight }}" aria-label="{{ $toDark }}"></button>
-                {{ end }}
+                {{ partial "versions.html" . }}
+                {{ partial "theme-toggle.html" . }}
                 <span class="sidebar-menu">{{ partial "i18n-extended.html" (slice "docs-menu" "Docs Menu") }}</span>
             </div>
             <span class="menu-mobile"><span>{{ partial "i18n-extended.html" (slice "menu" "Menu") }}</span></span>
@@ -32,67 +17,22 @@
         <div class="menu-container">
             <div class="menu header-menu">
                 <ul>
-                    <li class="menu-item menu-item-has-children menu-dropdown-icon">
-                        <a href="#">{{ partial "i18n-extended.html" (slice "product" "Product") }}</a>
-                        <ul class="sub-menu">
-                            <li class="menu-item">
-                                <a href="https://www.virtuozzo.com/infrastructure/">{{ partial "i18n-extended.html" (slice "infrastructure" "Infrastructure System (V/IS)") }}</a>
-                            </li>
-                            <li class="menu-item"><a href="https://www.virtuozzo.com/high-performance-storage/">{{ partial "i18n-extended.html" (slice "storage" "V/Storage") }}</a></li>
-                            <li class="menu-item">
-                                <a href="https://www.virtuozzo.com/application-management/">{{ partial "i18n-extended.html" (slice "application-management" "Application Management (V/AM)") }}</a>
-                            </li>
-                            <li class="menu-item">
-                                <a href="https://www.virtuozzo.com/server/">{{ partial "i18n-extended.html" (slice "server" "V/Server") }}</a>
-                            </li>
-                            <li class="menu-item">
-                                <a href="https://www.virtuozzo.com/cloud/">{{ partial "i18n-extended.html" (slice "cloud" "V/Cloud") }}</a>
-                            </li>
-                        </ul>
-                    </li>
-
-                    <li class="menu-item menu-item-has-children menu-dropdown-icon">
-                        <a href="#">{{ partial "i18n-extended.html" (slice "support" "Support") }}</a>
-                        <ul class="sub-menu">
-                            <li class="menu-item">
-                                <a href="https://www.virtuozzo.com/all-supported-products/">{{ partial "i18n-extended.html" (slice "product-support" "Product Support") }}</a>
-                            </li>
-                            <li class="menu-item">
-                                <a href="https://www.virtuozzo.com/support-plans/">{{ partial "i18n-extended.html" (slice "support-plans" "Support Plans") }}</a>
-                            </li>
-                            <li class="menu-item">
-                                <a href="https://www.virtuozzo.com/professional-services/">{{ partial "i18n-extended.html" (slice "professional-services" "Professional Services") }}</a>
-                            </li>
-                        </ul>
-                    </li>
-
-                    <li class="menu-item menu-item-has-children menu-dropdown-icon">
-                        <a href="#">{{ partial "i18n-extended.html" (slice "partners" "Partners") }}</a>
-                        <ul class="sub-menu">
-                        <li class="menu-item">
-                            <a href="https://www.virtuozzo.com/iaas-providers/">{{ partial "i18n-extended.html" (slice "iaas-providers" "IaaS Providers") }}</a>
-                        </li>
-                        <li class="menu-item">
-                            <a href="https://www.virtuozzo.com/paas-partners/">{{ partial "i18n-extended.html" (slice "paas-providers" "PaaS Providers") }}</a>
-                        </li>
-                        <li class="menu-item">
-                            <a href="https://www.virtuozzo.com/technology-partnerships/">{{ partial "i18n-extended.html" (slice "technology-partners" "Technology Partners") }}</a>
-                        </li>
-                        <li class="menu-item">
-                            <a href="https://www.virtuozzo.com/distributors/">{{ partial "i18n-extended.html" (slice "distributors" "Distributors") }}</a>
-                        </li>
-                        <li class="menu-item">
-                            <a href="https://www.virtuozzo.com/resellers/">{{ partial "i18n-extended.html" (slice "resellers" "Resellers") }}</a>
-                        </li>
-                        <li class="menu-item">
-                            <a href="https://www.virtuozzo.com/partners/">{{ partial "i18n-extended.html" (slice "become-a-partner" "Become a Partner") }}</a>
-                        </li>
-                        </ul>
-                    </li>
-
+                    {{- range partial "header-links.html" . }}
+                    {{- if .button }}
                     <li class="menu-item btn">
-                        <a href="https://www.virtuozzo.com/company/contact/">{{ partial "i18n-extended.html" (slice "get-in-touch" "Get in Touch") }}</a>
+                        <a href="{{ .url }}">{{ .title }}</a>
                     </li>
+                    {{- else }}
+                    <li class="menu-item menu-item-has-children menu-dropdown-icon">
+                        <a href="#">{{ .title }}</a>
+                        <ul class="sub-menu">
+                            {{- range .items }}
+                            <li class="menu-item"><a href="{{ .url }}">{{ .title }}</a></li>
+                            {{- end }}
+                        </ul>
+                    </li>
+                    {{- end }}
+                    {{- end }}
                 </ul>
             </div>
         </div>

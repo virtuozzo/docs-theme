@@ -9,9 +9,11 @@
 @import "syntax"
 @import "tables"
 @import "pagination"
-@import "docsets"
-@import "breadcrumbs"
-{{ if (partial "wide-layout.html" .).on }}@import "wide"{{ end }}
+{{ if site.Params.docSets }}@import "docsets"{{ end }}
+{{ if (partialCached "option.html" "breadcrumbs" "breadcrumbs").on }}@import "breadcrumbs"{{ end }}
+{{ if or (partialCached "wide/settings.html" . site.Language.Lang).on (partialCached "portal/settings.html" . site.Language.Lang).on }}@import "wide"{{ end }}
+{{ if (partialCached "portal/settings.html" . site.Language.Lang).on }}@import "portal"
+@import "portal-content"{{ end }}
 @import "component-youtube-lazy"
 
 html, body
@@ -78,7 +80,7 @@ footer
 .main-content-wrapper
   display: flex
   flex-wrap: wrap
-  padding-top: 57px
+  padding-top: $header-height
   padding-bottom: 40px
 
 .sticky
@@ -544,3 +546,8 @@ div#search-results.loading:after
     transform: rotate(0deg)
   100%
     transform: rotate(360deg)
+
+// API pages (layout: api, api-reference.css): where their sticky examples column stops, under the
+// header. With doc sets and in the portal layout: _docsets.sass, _portal.sass.
+.api-page
+  --api-top: #{$header-height + 27px}

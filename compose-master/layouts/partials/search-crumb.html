@@ -1,0 +1,28 @@
+{{- /*
+  The names of a page's two nearest ancestors in the menu, as "Section / Subsection" ("" for a
+  page at the top of the menu or outside it): where a page found by the search is. For the
+  suggestions (portal/search-titles.html) and the results (layouts/_default/index.json) of the
+  portal layout. A set's only section, whose children are at the top of the sidebar, is not named:
+  the set is. Context: the page.
+*/ -}}
+{{- $map := partialCached "schema/menu-map.html" . site.Language.Lang -}}
+{{- $hoisted := slice -}}
+{{- range partialCached "docsets/list.html" . site.Language.Lang }}{{ with .hoisted }}{{ $hoisted = $hoisted | append . }}{{ end }}{{ end -}}
+{{- $cur := "" -}}
+{{- $m := .Params.menu -}}
+{{- if reflect.IsMap $m -}}
+  {{- $d := index $m "docs" -}}
+  {{- if reflect.IsMap $d }}{{ $cur = index $d "parent" | default "" }}{{ end -}}
+{{- end -}}
+{{- $crumb := "" -}}
+{{- range seq 2 -}}
+  {{- if and $cur (isset $map $cur) -}}
+    {{- $e := index $map $cur -}}
+    {{- if not (in $hoisted $cur) -}}
+      {{- $name := plainify (print $e.name) | htmlUnescape -}}
+      {{- $crumb = cond (eq $crumb "") $name (printf "%s / %s" $name $crumb) -}}
+    {{- end -}}
+    {{- $cur = $e.parent -}}
+  {{- end -}}
+{{- end -}}
+{{- return $crumb -}}
