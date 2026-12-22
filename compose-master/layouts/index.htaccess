@@ -20,11 +20,12 @@ Header set X-Frame-Options "SAMEORIGIN"
 AddDefaultCharset UTF-8
 
 # === 3b. Markdown copies of the pages and llms.txt indexes (tools/llms): text in UTF-8, not indexed ===
-# The copies duplicate the HTML pages, so search engines must not index them; AI tools still read them.
+# The copies duplicate the HTML pages and llms.txt is a list for AI tools, so search engines must not index them
+# (noindex does not stop AI tools from reading them).
 <FilesMatch "\.(md|txt)$">
   Header set Content-Type "text/plain; charset=utf-8"
 </FilesMatch>
-<FilesMatch "(\.md|llms-full\.txt)$">
+<FilesMatch "(\.md|llms\.txt|llms-full\.txt)$">
   Header set X-Robots-Tag "noindex"
 </FilesMatch>
 
