@@ -303,6 +303,10 @@
                 document.querySelectorAll('.aside').forEach(function (el) {
                     el.classList.add('aside-mob');
                 });
+                // The menu has a size only now: the inline script of sidebar.html scrolls it to the current page
+                document.querySelectorAll('.aside-menu-wrapp').forEach(function (wrap) {
+                    wrap.dispatchEvent(new Event('docs-menu-shown'));
+                });
                 return;
             }
             // Only a click on the backdrop itself, not on the menu inside it.
