@@ -116,6 +116,16 @@ breadcrumbs:
 breadcrumbs-more:
   other: "Show the full path"
 
+# Page actions (params.markdownCopies)
+copy-markdown:
+  other: "Copy as Markdown"
+copy-markdown-done:
+  other: "Copied"
+copy-markdown-failed:
+  other: "Could not copy"
+view-markdown:
+  other: "View as Markdown"
+
 # Doc sets (params.docSets). A set's label is translated by the key "docset-<id>".
 doc-sets:
   other: "Documentation sets"

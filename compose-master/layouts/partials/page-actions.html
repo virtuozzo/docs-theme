@@ -1,0 +1,21 @@
+{{- /*
+  The actions of a page, at its top right, on the line of the breadcrumbs (baseof.html): "Copy as Markdown"
+  (index.js fetches the page's markdown copy and puts it on the clipboard) and a link that opens
+  the copy. Rendered for a page that has a markdown copy (markdown-copy.html), on a site that turns
+  the actions on:
+
+    params:
+      markdownCopies: true            # the site's deploy runs tools/llms, so the copies exist
+
+  Off by default: the theme cannot know whether the deploy makes the copies, and without them the
+  actions lead nowhere. (print: a HUGO_PARAMS_… override arrives as a string.)
+*/ -}}
+{{- $md := "" -}}
+{{- if eq (print site.Params.markdownCopies) "true" }}{{ $md = partial "markdown-copy.html" . }}{{ end -}}
+{{- with $md }}
+{{- $copy := trim (partial "i18n-extended.html" (slice "copy-markdown" "Copy as Markdown")) " \t\r\n" }}
+<div class="page-actions">
+  <button type="button" class="page-copy-md" data-md="{{ . }}" data-copied="{{ trim (partial "i18n-extended.html" (slice "copy-markdown-done" "Copied")) " \t\r\n" }}" data-failed="{{ trim (partial "i18n-extended.html" (slice "copy-markdown-failed" "Could not copy")) " \t\r\n" }}">{{ $copy }}</button>
+  <a href="{{ . }}" target="_blank" rel="noopener" type="text/markdown">{{ trim (partial "i18n-extended.html" (slice "view-markdown" "View as Markdown")) " \t\r\n" }}</a>
+</div>
+{{- end -}}

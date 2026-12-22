@@ -360,6 +360,50 @@
       > .code-block-toolbar
         display: none
 
+// Page actions at the top right of a page (layouts/partials/page-actions.html, params.markdownCopies).
+// They share a line with the breadcrumbs (baseof.html); a page without breadcrumbs has them alone on
+// it. A flex row, not a float: the page is a grid where the "On this page" column is shown (_wide.sass).
+.page-top
+  display: flex
+  align-items: flex-start
+  gap: 24px
+  margin: 0 0 8px
+  .breadcrumbs
+    flex: 1 1 auto
+    min-width: 0
+    margin: 0
+
+.page-actions
+  flex: 0 0 auto
+  display: flex
+  align-items: center
+  gap: 14px
+  margin-left: auto
+  font-size: 13px
+  line-height: 20px
+  white-space: nowrap
+  button, .main & a
+    margin: 0
+    padding: 0
+    border: 0
+    background: none
+    color: var(--text-muted)
+    font: inherit
+    font-weight: 400
+    line-height: inherit
+    text-decoration: none
+    cursor: pointer
+    &:hover
+      color: var(--accent)
+  button.copied
+    color: var(--accent)
+  // A narrow screen keeps the button; the copy is one tap away from it anyway
+  @media (max-width: 599.98px)
+    a
+      display: none
+  @media print
+    display: none
+
 // "Suggest an improvement" link under the article (layouts/partials/feedback.html)
 .page-feedback
   margin: 40px 0 0

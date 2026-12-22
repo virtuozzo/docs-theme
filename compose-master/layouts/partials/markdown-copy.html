@@ -1,0 +1,21 @@
+{{- /*
+  The URL of the page's markdown copy, or "" when the page has none.
+
+  The copies are not made by Hugo: the deploy workflow creates them from the built site
+  (tools/llms), as <page URL without the trailing slash>.md. This is the one rule for which pages
+  have a copy, as tools/llms writes them: an English page with text that is not the home page, the
+  search page or the 404 page, and is not password-protected (private-page.html). (The 404 page is
+  told by its URL too, /404/ or /404.html: a site whose 404 page is a content page,
+  content/404.md, has it as a regular page.)
+
+  Used by head.html (the rel="alternate" link of llms.txt v2) and by page-actions.html (the
+  "Copy as Markdown" and "View as Markdown" actions, which a site also has to turn on:
+  params.markdownCopies).
+*/ -}}
+{{- $url := "" -}}
+{{- if not (partial "private-page.html" .) -}}
+  {{- if and (eq .Language.Lang "en") (not .IsHome) (ne .Layout "search") (ne .Kind "404") (not (findRE `/404(\.html|/)?$` .RelPermalink)) (gt (len (trim .Plain " \n")) 0) -}}
+    {{- $url = printf "%s.md" (strings.TrimSuffix "/" .Permalink) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}
