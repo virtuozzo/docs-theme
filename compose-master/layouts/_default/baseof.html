@@ -72,7 +72,14 @@
       {{- if eq .Section "docs" }}
       {{- partial "document" . }}
       {{- else }}
-      {{- partial "breadcrumbs.html" . }}
+      {{- /* The breadcrumbs and the page actions share one line; a page without actions has the breadcrumbs alone, as before */ -}}
+      {{- $crumbs := partial "breadcrumbs.html" . }}
+      {{- $actions := partial "page-actions.html" . }}
+      {{- if trim (print $actions) " \t\r\n" }}
+      <div class="page-top">{{ $crumbs }}{{ $actions }}</div>
+      {{- else }}
+      {{- $crumbs }}
+      {{- end }}
       {{- block "main" . }}{{ end }}
       {{- partial "feedback" . }}
       {{- partial "page-toc.html" . }}

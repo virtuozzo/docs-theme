@@ -1,0 +1,7 @@
+{{- /*
+  true for a password-protected page: one whose URL name starts with "private-", or one with
+  private: true in its front matter. These are the pages the web server asks a password for
+  (index.htaccess, params.enablePrivatePages).
+*/ -}}
+{{- $name := path.Base (strings.TrimSuffix "/" (urls.Parse .RelPermalink).Path) -}}
+{{- return (or (eq .Params.private true) (strings.HasPrefix $name "private-")) -}}

@@ -96,6 +96,17 @@
 {{- end }}
 
 <link rel="canonical" href="{{ with .Params.canonical }}{{ . }}{{ else }}{{ .Permalink }}{{ end }}">
+{{- /* A password-protected page says so, and the markdown export (tools/llms) leaves it out of the files it writes */ -}}
+{{- if partial "private-page.html" . }}
+<meta name="private-page" content="true">
+{{- else }}
+{{- /* llms.txt v2: the markdown copy of this page and the llms.txt that covers it (tools/llms writes both).
+       Which pages have a copy: markdown-copy.html, the same rule as for the page's Markdown actions. */}}
+{{- with partial "markdown-copy.html" . }}
+<link rel="alternate" type="text/markdown" href="{{ . }}">
+<link rel="describedby" type="text/plain" href="{{ "llms.txt" | absURL }}">
+{{- end }}
+{{- end }}
 {{- partial "opengraph" . }} 
 {{- $options := (dict "targetPath" "css/styles.css" "outputStyle" "compressed" "enableSourceMap" "true") -}}
 {{- /* Fingerprinted file name (as js/bundle.*.js): browsers cache CSS for a week, so a new hash makes them fetch the new styles right after a deploy */}}

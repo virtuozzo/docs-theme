@@ -147,6 +147,61 @@ function hasClasses(el) {
     return navHeight;
 })();
 
+// "Copy as Markdown" (layouts/partials/page-actions.html): the page's markdown copy, fetched and
+// put on the clipboard.
+(function initCopyMarkdown() {
+    const button = document.querySelector('.page-copy-md');
+    if (!button) {
+        return;
+    }
+    const label = button.textContent;
+    let timer;
+
+    function show(text, copied) {
+        button.textContent = text;
+        button.classList.toggle('copied', copied);
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () {
+            button.textContent = label;
+            button.classList.remove('copied');
+        }, 2000);
+    }
+
+    function load() {
+        return fetch(button.dataset.md).then(function (response) {
+            const type = response.headers.get('Content-Type') || '';
+            // A server that answers a missing file with a page (a 404 page with status 200) is not a copy
+            if (!response.ok || type.indexOf('html') !== -1) {
+                throw new Error('No markdown copy');
+            }
+            return response.text();
+        });
+    }
+
+    button.addEventListener('click', function () {
+        const text = load();
+        let done;
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+            // Safari allows the clipboard only inside the click: it gets a promise of the text now
+            const blob = text.then(function (value) {
+                return new Blob([value], {type: 'text/plain'});
+            });
+            done = navigator.clipboard.write([new ClipboardItem({'text/plain': blob})]);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            done = text.then(function (value) {
+                return navigator.clipboard.writeText(value);
+            });
+        } else {
+            done = Promise.reject(new Error('No clipboard'));
+        }
+        done.then(function () {
+            show(button.dataset.copied || 'Copied', true);
+        }).catch(function () {
+            show(button.dataset.failed || 'Could not copy', false);
+        });
+    });
+})();
+
 (function initCodeCopyButtons() {
     document.addEventListener('click', function (event) {
         const button = event.target.closest('.code-copy-btn');
